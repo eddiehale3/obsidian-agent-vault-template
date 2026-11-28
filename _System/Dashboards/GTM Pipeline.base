@@ -1,0 +1,58 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+    - or:
+        - 'type == "content"'
+        - 'type == "campaign"'
+        - 'type == "account"'
+properties:
+  publish_date:
+    displayName: Publish date
+  next_step_date:
+    displayName: Next step date
+views:
+  - type: table
+    name: Content in progress
+    filters:
+      and:
+        - 'type == "content"'
+        - 'status != "published"'
+        - 'status != "retired"'
+    order:
+      - file.name
+      - status
+      - channel
+      - campaign
+      - publish_date
+    sort:
+      - property: publish_date
+        direction: ASC
+  - type: table
+    name: Campaigns
+    filters:
+      and:
+        - 'type == "campaign"'
+        - 'status != "done"'
+        - 'status != "cancelled"'
+    order:
+      - file.name
+      - status
+      - audience
+      - goal
+      - start
+      - end
+  - type: table
+    name: Accounts
+    filters:
+      and:
+        - 'type == "account"'
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - segment
+      - fleet_size
+      - next_step
+      - next_step_date

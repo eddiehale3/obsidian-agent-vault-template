@@ -1,0 +1,46 @@
+name: vault-lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vault-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        run: node --test scripts/vault.test.mjs
+
+      - name: Lint vault
+        run: node scripts/vault.mjs lint
+
+      - name: Agent branches must not change protected paths
+        if: startsWith(github.head_ref, 'agent/')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          bad=$(printf '%s\n' "$changed" \
+            | grep -E '^(\.obsidian/|\.claude/|\.github/|scripts/|_System/|AGENTS\.md$|CLAUDE\.md$|README\.md$|docs/|06-Business/(Legal|Finance|People)/|01-Product/Vision/)' \
+            | grep -vE '^_System/Attachments/' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Agent branch changes protected paths (human-only):"
+            printf '%s\n' "$bad"
+            exit 1
+          fi

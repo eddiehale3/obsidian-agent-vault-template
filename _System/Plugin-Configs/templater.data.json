@@ -1,0 +1,154 @@
+{
+  "templates_folder": "_System/Templates",
+  "trigger_on_file_creation": true,
+  "auto_jump_to_cursor": true,
+  "enable_system_commands": false,
+  "shell_path": "",
+  "user_scripts_folder": "",
+  "enable_folder_templates": true,
+  "folder_templates": [
+    {
+      "folder": "02-Engineering/ADRs",
+      "template": "_System/Templates/tpl-adr.md"
+    },
+    {
+      "folder": "02-Engineering/RFCs",
+      "template": "_System/Templates/tpl-rfc.md"
+    },
+    {
+      "folder": "02-Engineering/Architecture/Components",
+      "template": "_System/Templates/tpl-component.md"
+    },
+    {
+      "folder": "02-Engineering/Integrations",
+      "template": "_System/Templates/tpl-integration.md"
+    },
+    {
+      "folder": "03-Operations/Incidents",
+      "template": "_System/Templates/tpl-incident.md"
+    },
+    {
+      "folder": "03-Operations/Runbooks",
+      "template": "_System/Templates/tpl-runbook.md"
+    },
+    {
+      "folder": "03-Operations/Releases",
+      "template": "_System/Templates/tpl-release.md"
+    },
+    {
+      "folder": "03-Operations/Security/Threat-Models",
+      "template": "_System/Templates/tpl-threat-model.md"
+    },
+    {
+      "folder": "01-Product/Specs",
+      "template": "_System/Templates/tpl-spec.md"
+    },
+    {
+      "folder": "01-Product/Personas",
+      "template": "_System/Templates/tpl-persona.md"
+    },
+    {
+      "folder": "01-Product/Competitive",
+      "template": "_System/Templates/tpl-competitor.md"
+    },
+    {
+      "folder": "01-Product/Research",
+      "template": "_System/Templates/tpl-research.md"
+    },
+    {
+      "folder": "01-Product/Decisions",
+      "template": "_System/Templates/tpl-decision.md"
+    },
+    {
+      "folder": "06-Business/Decisions",
+      "template": "_System/Templates/tpl-decision.md"
+    },
+    {
+      "folder": "07-Planning/Projects",
+      "template": "_System/Templates/tpl-project.md"
+    },
+    {
+      "folder": "07-Planning/Plans",
+      "template": "_System/Templates/tpl-plan.md"
+    },
+    {
+      "folder": "07-Planning/Work-Items",
+      "template": "_System/Templates/tpl-work-item.md"
+    },
+    {
+      "folder": "07-Planning/Sprints",
+      "template": "_System/Templates/tpl-sprint.md"
+    },
+    {
+      "folder": "07-Planning/Roadmap",
+      "template": "_System/Templates/tpl-roadmap.md"
+    },
+    {
+      "folder": "04-Domain",
+      "template": "_System/Templates/tpl-domain-note.md"
+    },
+    {
+      "folder": "04-Domain/Data-Sources",
+      "template": "_System/Templates/tpl-data-source.md"
+    },
+    {
+      "folder": "05-Go-To-Market/Campaigns",
+      "template": "_System/Templates/tpl-campaign.md"
+    },
+    {
+      "folder": "05-Go-To-Market/Content",
+      "template": "_System/Templates/tpl-content.md"
+    },
+    {
+      "folder": "05-Go-To-Market/Accounts",
+      "template": "_System/Templates/tpl-account.md"
+    },
+    {
+      "folder": "06-Business/Vendors",
+      "template": "_System/Templates/tpl-vendor.md"
+    },
+    {
+      "folder": "08-Agents/Roster",
+      "template": "_System/Templates/tpl-agent.md"
+    },
+    {
+      "folder": "08-Agents/Session-Logs",
+      "template": "_System/Templates/tpl-session-log.md"
+    },
+    {
+      "folder": "08-Agents/Handoffs",
+      "template": "_System/Templates/tpl-handoff.md"
+    },
+    {
+      "folder": "08-Agents/Learnings",
+      "template": "_System/Templates/tpl-learning.md"
+    },
+    {
+      "folder": "09-Journal/Daily",
+      "template": "_System/Templates/tpl-daily.md"
+    },
+    {
+      "folder": "09-Journal/Weekly",
+      "template": "_System/Templates/tpl-weekly.md"
+    },
+    {
+      "folder": "09-Journal/Meetings",
+      "template": "_System/Templates/tpl-meeting.md"
+    },
+    {
+      "folder": "90-Reference",
+      "template": "_System/Templates/tpl-reference.md"
+    }
+  ],
+  "enable_file_templates": false,
+  "file_templates": [],
+  "syntax_highlighting": true,
+  "syntax_highlighting_mobile": false,
+  "enabled_templates_hotkeys": [
+    ""
+  ],
+  "startup_templates": [
+    ""
+  ],
+  "intellisense_render": 1
+}

@@ -1,0 +1,50 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+    - or:
+        - 'type == "plan"'
+        - 'type == "rfc"'
+properties:
+  project:
+    displayName: Project
+views:
+  - type: table
+    name: Awaiting approval
+    filters:
+      or:
+        - 'status == "in-review"'
+        - 'status == "draft"'
+    order:
+      - file.name
+      - type
+      - status
+      - area
+      - author
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: Active
+    filters:
+      or:
+        - 'status == "approved"'
+        - 'status == "in-progress"'
+        - 'status == "accepted"'
+    order:
+      - file.name
+      - type
+      - status
+      - project
+      - work_items
+  - type: table
+    name: All by type
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - area
+      - project

@@ -1,0 +1,13 @@
+{
+  "name": "obsidian-agent-vault-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Obsidian vault for software projects that humans and AI agents share: tooling, no dependencies.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test scripts/vault.test.mjs",
+    "lint": "node scripts/vault.mjs lint",
+    "orient": "node scripts/vault.mjs orient"
+  }
+}

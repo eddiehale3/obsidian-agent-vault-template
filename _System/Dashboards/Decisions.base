@@ -1,0 +1,50 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+    - or:
+        - 'type == "adr"'
+        - 'type == "decision"'
+properties:
+  decided:
+    displayName: Decided
+views:
+  - type: table
+    name: Proposed
+    filters:
+      and:
+        - 'status == "proposed"'
+    order:
+      - file.name
+      - type
+      - area
+      - author
+      - reviewed
+      - created
+    sort:
+      - property: created
+        direction: ASC
+  - type: table
+    name: Accepted
+    filters:
+      and:
+        - 'status == "accepted"'
+    order:
+      - file.name
+      - type
+      - area
+      - decided
+    sort:
+      - property: decided
+        direction: DESC
+  - type: table
+    name: All by status
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - area
+      - decided
+      - superseded_by

@@ -1,0 +1,57 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+    - or:
+        - 'type == "domain-note"'
+        - 'type == "data-source"'
+formulas:
+  days_since_verified: 'if(last_verified, (now() - date(last_verified)).days, "never")'
+properties:
+  confidence:
+    displayName: Confidence
+  safety_critical:
+    displayName: Safety critical
+  formula.days_since_verified:
+    displayName: Days since verified
+views:
+  - type: table
+    name: Unverified
+    filters:
+      and:
+        - 'status != "verified"'
+        - 'status != "deprecated"'
+    order:
+      - file.name
+      - type
+      - status
+      - confidence
+      - safety_critical
+      - author
+    sort:
+      - property: safety_critical
+        direction: DESC
+  - type: table
+    name: Verified
+    filters:
+      and:
+        - 'status == "verified"'
+    order:
+      - file.name
+      - type
+      - confidence
+      - last_verified
+      - formula.days_since_verified
+    sort:
+      - property: last_verified
+        direction: ASC
+  - type: table
+    name: Stale
+    filters:
+      and:
+        - 'status == "stale"'
+    order:
+      - file.name
+      - type
+      - last_verified
+      - formula.days_since_verified

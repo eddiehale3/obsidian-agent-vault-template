@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Vault, parseFrontmatter, splitFrontmatter, globToRegExp, isoWeek } from './vault.mjs';
+
+const REAL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function tmpVault() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vault-'));
+  fs.cpSync(path.join(REAL, '_System'), path.join(root, '_System'), { recursive: true });
+  return root;
+}
+function put(root, rel, text) {
+  const p = path.join(root, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, text);
+}
+const fm = (o) => `---\n${Object.entries(o).map(([k, v]) => `${k}: ${Array.isArray(v) ? `[${v.join(', ')}]` : v}`).join('\n')}\n---\n`;
+const adr = (extra = {}) => ({ type: 'adr', status: 'proposed', created: '2026-11-01', updated: '2026-11-01', author: 'human', area: 'backend', ...extra });
+const errs = (v, rel) => v.lintNote(rel).filter((i) => i.level === 'error').map((i) => i.msg);
+
+test('frontmatter parser handles scalars, lists, quotes and booleans', () => {
+  const { raw } = splitFrontmatter('---\ntype: adr\nreviewed: false\ntags: [a, b]\nrelated:\n  - "[[X Y]]"\n  - "[[Z]]"\nnote: "has: colon"\nempty:\nq: ""\n---\nbody');
+  const { fm: f, errors } = parseFrontmatter(raw);
+  assert.deepEqual(errors, []);
+  assert.equal(f.type, 'adr'); assert.equal(f.reviewed, false);
+  assert.deepEqual(f.tags, ['a', 'b']);
+  assert.deepEqual(f.related, ['[[X Y]]', '[[Z]]']);
+  assert.equal(f.note, 'has: colon'); assert.equal(f.empty, ''); assert.equal(f.q, '');
+});
+test('frontmatter parser rejects nested maps and unquoted wikilinks', () => {
+  assert.ok(parseFrontmatter('a:\n  b: 1').errors.length > 0);
+  assert.ok(parseFrontmatter('related: [[Note]]').errors.some((e) => e.includes('unquoted wikilink')));
+});
+test('frontmatter parser flags unquoted ": " values that real YAML rejects', () => {
+  assert.ok(parseFrontmatter('description: Triage the inbox: file each item').errors.some((e) => e.includes('wrap it in quotes')));
+  assert.deepEqual(parseFrontmatter('description: "Triage the inbox: file each item"\nrepo: my-app:packages/backend\nauthor: agent:eng-frontend\nt: 12:30').errors, []);
+});
+test('skill and subagent frontmatter in .claude is valid flat YAML', () => {
+  const files = [];
+  for (const d of fs.readdirSync(path.join(REAL, '.claude/skills'))) files.push(path.join(REAL, '.claude/skills', d, 'SKILL.md'));
+  for (const f of fs.readdirSync(path.join(REAL, '.claude/agents'))) files.push(path.join(REAL, '.claude/agents', f));
+  assert.ok(files.length >= 9);
+  for (const f of files) {
+    const { raw } = splitFrontmatter(fs.readFileSync(f, 'utf8'));
+    assert.ok(raw !== null, `${f} has no frontmatter`);
+    const { fm: parsed, errors } = parseFrontmatter(raw);
+    assert.deepEqual(errors, [], f);
+    assert.ok(parsed.name && parsed.description, `${f} needs name and description`);
+  }
+});
+test('globs', () => {
+  assert.ok(globToRegExp('02-Engineering/**').test('02-Engineering/ADRs/x.md'));
+  assert.ok(!globToRegExp('02-Engineering/**').test('03-Operations/x.md'));
+  assert.ok(globToRegExp('AGENTS.md').test('AGENTS.md'));
+  assert.ok(globToRegExp('**').test('a/b/c.md'));
+});
+test('iso week', () => { assert.equal(isoWeek(new Date(2026, 10, 15)), '2026-W46'); });
+
+test('lint accepts a valid ADR and reports precise errors', () => {
+  const root = tmpVault();
+  put(root, '02-Engineering/ADRs/ADR-0001 Good.md', fm(adr()) + '\n## Context\n## Decision\n## Options considered\n## Consequences\n## Revisit when\n');
+  put(root, '02-Engineering/ADRs/ADR-0002 Bad status.md', fm(adr({ status: 'maybe' })));
+  put(root, '02-Engineering/ADRs/ADR-0003 Agent.md', fm(adr({ author: 'agent:eng-frontend' })));
+  put(root, '02-Engineering/ADRs/ADR-0004 Dup.md', fm(adr()));
+  put(root, '02-Engineering/ADRs/ADR-0004 Dup two.md', fm(adr()));
+  put(root, '02-Engineering/RFCs/Wrong folder.md', fm(adr()));
+  put(root, '02-Engineering/ADRs/ADR-0005 Link.md', fm(adr()) + '\nsee [[Nope]] and [[ADR-0001 Good]] and `[[in code]]`\n');
+  const v = new Vault(root);
+  assert.deepEqual(errs(v, '02-Engineering/ADRs/ADR-0001 Good.md'), []);
+  assert.ok(errs(v, '02-Engineering/ADRs/ADR-0002 Bad status.md').some((m) => m.includes('status "maybe"')));
+  assert.ok(errs(v, '02-Engineering/ADRs/ADR-0003 Agent.md').some((m) => m.includes('reviewed')));
+  assert.ok(errs(v, '02-Engineering/ADRs/ADR-0004 Dup.md').some((m) => m.includes('duplicate ID ADR-0004')));
+  assert.ok(errs(v, '02-Engineering/RFCs/Wrong folder.md').some((m) => m.includes('belongs in')));
+  const link = errs(v, '02-Engineering/ADRs/ADR-0005 Link.md');
+  assert.deepEqual(link, ['broken link [[Nope]]']);
+});
+test('lint enforces work-item and domain-note rules', () => {
+  const root = tmpVault();
+  const wi = { type: 'work-item', status: 'in-progress', created: '2026-11-01', updated: '2026-11-01', author: 'human', priority: 'p2', assignee: 'unassigned' };
+  put(root, '07-Planning/Work-Items/WI-0001 Unassigned.md', fm(wi));
+  const dn = { type: 'domain-note', status: 'verified', created: '2026-11-01', updated: '2026-11-01', author: 'agent:eng-data', reviewed: false, confidence: 'high', sources: ['ISO 8601-1:2019'] };
+  put(root, '04-Domain/Regulatory/Self verified.md', fm(dn));
+  const v = new Vault(root);
+  assert.ok(errs(v, '07-Planning/Work-Items/WI-0001 Unassigned.md').some((m) => m.includes('needs an assignee')));
+  const d = errs(v, '04-Domain/Regulatory/Self verified.md');
+  assert.ok(d.some((m) => m.includes('cannot self-verify')) && d.some((m) => m.includes('last_verified')));
+});
+test('relaxed and archive folders do not require frontmatter', () => {
+  const root = tmpVault();
+  put(root, '00-Inbox/scratch.md', 'just text');
+  put(root, '99-Archive/old.md', 'old');
+  put(root, '02-Engineering/Guides/no-fm.md', 'oops');
+  const v = new Vault(root);
+  assert.deepEqual(errs(v, '00-Inbox/scratch.md'), []);
+  assert.deepEqual(errs(v, '99-Archive/old.md'), []);
+  assert.ok(errs(v, '02-Engineering/Guides/no-fm.md')[0].includes('missing frontmatter'));
+});
+
+test('new allocates sequential IDs, renders templates and passes lint', () => {
+  const root = tmpVault();
+  put(root, '00-Inbox/Other.md', 'link target');
+  const v = new Vault(root);
+  const a = v.newNote('adr', 'Use Kafka: for events', { author: 'agent:eng-backend', set: { area: 'platform', related: '[[Other]]' }, now: new Date(2026, 10, 15) });
+  assert.equal(a.rel, '02-Engineering/ADRs/ADR-0001 Use Kafka- for events.md');
+  assert.match(a.text, /author: agent:eng-backend/);
+  assert.match(a.text, /reviewed: false/);
+  assert.match(a.text, /created: 2026-11-15/);
+  assert.match(a.text, /related: \["\[\[Other\]\]"\]/);
+  const b = new Vault(root).newNote('adr', 'Second', { set: { area: 'platform' }, now: new Date(2026, 10, 15) });
+  assert.ok(b.rel.includes('ADR-0002'));
+  const w = new Vault(root).newNote('work-item', 'Do thing', { now: new Date(2026, 10, 15) });
+  assert.match(w.text, /tags: \[task\]/);
+  const s = new Vault(root).newNote('session-log', 'bootstrap', { role: 'librarian', now: new Date(2026, 10, 15) });
+  assert.equal(s.rel, '08-Agents/Session-Logs/2026-11/2026-11-15 librarian - bootstrap.md');
+  const v2 = new Vault(root);
+  for (const rel of [a.rel, b.rel, w.rel, s.rel]) assert.deepEqual(errs(v2, rel), [], rel);
+  assert.throws(() => v2.newNote('adr', ''), /title is required/);
+  assert.throws(() => v2.newNote('nope', 'x'), /unknown type/);
+});
+
+test('guard blocks protected paths and out-of-scope writes', () => {
+  const v = new Vault(tmpVault());
+  const at = (rel, role) => v.guard(path.join(v.root, rel), role).allow;
+  assert.equal(at('scripts/vault.mjs', ''), false);
+  assert.equal(at('AGENTS.md', ''), false);
+  assert.equal(at('06-Business/Legal/contract.md', ''), false);
+  assert.equal(at('_System/Attachments/x.png', ''), true);
+  assert.equal(at('02-Engineering/ADRs/x.md', ''), true);
+  assert.equal(at('05-Go-To-Market/Content/x.md', 'eng-frontend'), false);
+  assert.equal(at('02-Engineering/ADRs/x.md', 'eng-frontend'), true);
+  assert.equal(at('01-Product/Specs/x.md', 'product-pm'), true);
+  assert.equal(at('docs/getting-started.md', ''), false);
+  assert.equal(at('08-Agents/Session-Logs/x.md', 'some-new-role'), true);
+  assert.equal(at('02-Engineering/ADRs/x.md', 'some-new-role'), false);
+  assert.equal(at('../outside.md', ''), false);
+  assert.equal(at('99-Archive/x.md', 'Bad Role'), false);
+});
+
+test('every template matches the config (keys, status default, sections)', () => {
+  const v = new Vault(REAL);
+  for (const [name, t] of Object.entries(v.config.types)) {
+    const rel = `_System/Templates/tpl-${name}.md`;
+    assert.ok(v.notes.has(rel), `missing ${rel}`);
+    const n = v.notes.get(rel);
+    const { fm: f } = parseFrontmatter(splitFrontmatter(n.text.replace(/<%[^%]*%>/g, '2026-01-01')).raw);
+    assert.equal(f.type, name, `${rel} type`);
+    for (const k of ['created', 'updated', 'author', 'reviewed', 'reviewed_by', 'tags', 'related', ...t.props]) assert.ok(k in f, `${rel} missing key ${k}`);
+    if (t.statuses) assert.ok(t.statuses.includes(f.status) && f.status === t.defaultStatus, `${rel} status`);
+    for (const k of t.required) assert.ok(k in f, `${rel} required ${k} absent`);
+    for (const h of t.sections) assert.ok(new RegExp(`^## ${h}$`, 'm').test(n.text), `${rel} section ${h}`);
+  }
+});
+
+test('the real vault lints clean (no errors)', () => {
+  const v = new Vault(REAL);
+  const all = [...v.notes.keys()].flatMap((rel) => v.lintNote(rel).filter((i) => i.level === 'error').map((i) => `${rel}: ${i.msg}`));
+  assert.deepEqual(all, []);
+});

@@ -1,0 +1,57 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+    - or:
+        - 'type == "session-log"'
+        - 'type == "handoff"'
+properties:
+  from_role:
+    displayName: From
+  to_role:
+    displayName: To
+views:
+  - type: table
+    name: Open handoffs
+    filters:
+      and:
+        - 'type == "handoff"'
+        - 'status == "open"'
+    order:
+      - file.name
+      - from_role
+      - to_role
+      - urgency
+      - work_item
+    sort:
+      - property: file.name
+        direction: DESC
+  - type: table
+    name: Recent sessions
+    filters:
+      and:
+        - 'type == "session-log"'
+    order:
+      - file.name
+      - agent
+      - status
+      - work_items
+    sort:
+      - property: file.name
+        direction: DESC
+    limit: 30
+  - type: table
+    name: Blocked or partial
+    filters:
+      and:
+        - 'type == "session-log"'
+        - or:
+            - 'status == "blocked"'
+            - 'status == "partial"'
+    order:
+      - file.name
+      - agent
+      - status
+    sort:
+      - property: file.name
+        direction: DESC

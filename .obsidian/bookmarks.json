@@ -1,0 +1,10 @@
+{
+  "items": [
+    { "type": "file", "title": "Home", "path": "Home.md" },
+    { "type": "file", "title": "Product Overview", "path": "01-Product/Product Overview.md" },
+    { "type": "file", "title": "Work Board", "path": "_System/Dashboards/Work Board.base" },
+    { "type": "file", "title": "Needs Review", "path": "_System/Dashboards/Needs Review.base" },
+    { "type": "folder", "title": "Inbox", "path": "00-Inbox" },
+    { "type": "file", "title": "Agent rules", "path": "AGENTS.md" }
+  ]
+}

@@ -1,0 +1,66 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+formulas:
+  idle_days: 'if(updated, (now() - date(updated)).days, "")'
+  age_days: 'if(created, (now() - date(created)).days, "")'
+properties:
+  formula.idle_days:
+    displayName: Idle days
+  formula.age_days:
+    displayName: Age days
+views:
+  - type: table
+    name: Inbox
+    filters:
+      and:
+        - 'file.inFolder("00-Inbox")'
+        - '!file.name.contains("_README")'
+    order:
+      - file.name
+      - file.ctime
+      - file.folder
+    sort:
+      - property: file.ctime
+        direction: ASC
+  - type: table
+    name: Stale in-progress work
+    filters:
+      and:
+        - 'type == "work-item"'
+        - 'status == "in-progress"'
+        - 'formula.idle_days > 3'
+    order:
+      - file.name
+      - assignee
+      - formula.idle_days
+      - area
+  - type: table
+    name: Old unreviewed agent notes
+    filters:
+      and:
+        - 'reviewed == false'
+        - 'author != "human"'
+        - 'type != "session-log"'
+        - 'type != "handoff"'
+        - 'formula.age_days > 14'
+    order:
+      - file.name
+      - type
+      - author
+      - formula.age_days
+    sort:
+      - property: formula.age_days
+        direction: DESC
+  - type: table
+    name: Accepted but unreviewed
+    filters:
+      and:
+        - 'reviewed == false'
+        - 'status == "accepted"'
+    order:
+      - file.name
+      - type
+      - author
+      - updated

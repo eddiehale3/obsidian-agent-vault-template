@@ -1,0 +1,1191 @@
+{
+  "vaultName": "Project Vault",
+  "version": 1,
+  "common": {
+    "required": [
+      "type",
+      "created",
+      "updated",
+      "author"
+    ],
+    "authorPattern": "^(human|agent:[a-z0-9-]+)$",
+    "datePattern": "^\\d{4}-\\d{2}-\\d{2}$",
+    "order": [
+      "type",
+      "status",
+      "created",
+      "updated",
+      "author",
+      "reviewed",
+      "reviewed_by",
+      "tags",
+      "related"
+    ]
+  },
+  "relaxedFolders": [
+    "00-Inbox",
+    "90-Reference",
+    "_System"
+  ],
+  "archiveFolder": "99-Archive",
+  "skipFiles": [
+    "_README.md",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "protected": [
+    ".obsidian/**",
+    ".claude/**",
+    ".github/**",
+    "scripts/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "_System/**",
+    "06-Business/Legal/**",
+    "06-Business/Finance/**",
+    "06-Business/People/**",
+    "01-Product/Vision/**",
+    "docs/**"
+  ],
+  "protectedExceptions": [
+    "_System/Attachments/**"
+  ],
+  "roles": {
+    "librarian": {
+      "writable": [
+        "**"
+      ],
+      "note": "Vault curator: triage, link repair, indexes. Still bound by protected paths."
+    },
+    "eng-*": {
+      "writable": [
+        "02-Engineering/**",
+        "03-Operations/**",
+        "07-Planning/Work-Items/**",
+        "07-Planning/Plans/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ],
+      "note": "Engineering roles (eng-backend, eng-frontend, eng-data...). Add a specific entry above this one to give one eng role extra folders."
+    },
+    "security-reviewer": {
+      "writable": [
+        "03-Operations/Security/**",
+        "02-Engineering/RFCs/**",
+        "02-Engineering/ADRs/**",
+        "07-Planning/Work-Items/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ]
+    },
+    "qa": {
+      "writable": [
+        "02-Engineering/Guides/**",
+        "03-Operations/**",
+        "07-Planning/Work-Items/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ]
+    },
+    "release-deploy": {
+      "writable": [
+        "03-Operations/**",
+        "02-Engineering/Guides/**",
+        "07-Planning/Work-Items/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ]
+    },
+    "product-pm": {
+      "writable": [
+        "01-Product/**",
+        "07-Planning/**",
+        "09-Journal/Meetings/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ]
+    },
+    "*": {
+      "writable": [
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ],
+      "note": "Unknown roles: logs, handoffs, learnings and inbox only."
+    }
+  },
+  "types": {
+    "adr": {
+      "description": "Architecture Decision Record. One decision, its context, options and consequences. Immutable once accepted.",
+      "folders": [
+        "02-Engineering/ADRs"
+      ],
+      "prefix": "ADR",
+      "idWidth": 4,
+      "statuses": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "deprecated",
+        "superseded"
+      ],
+      "defaultStatus": "proposed",
+      "required": [
+        "area"
+      ],
+      "props": [
+        "area",
+        "deciders",
+        "decided",
+        "supersedes",
+        "superseded_by"
+      ],
+      "sections": [
+        "Context",
+        "Decision",
+        "Options considered",
+        "Consequences",
+        "Revisit when"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "rfc": {
+      "description": "Engineering design proposal circulated for review before a plan is written.",
+      "folders": [
+        "02-Engineering/RFCs"
+      ],
+      "prefix": "RFC",
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "in-review",
+        "accepted",
+        "rejected",
+        "withdrawn",
+        "implemented"
+      ],
+      "defaultStatus": "draft",
+      "required": [
+        "area"
+      ],
+      "props": [
+        "area",
+        "project",
+        "reviewers",
+        "decision_by"
+      ],
+      "sections": [
+        "Summary",
+        "Motivation",
+        "Proposal",
+        "Alternatives",
+        "Risks and unknowns",
+        "Rollout and migration",
+        "Open questions"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "component": {
+      "description": "Architecture component / service / package note. The code map agents use to find the right place.",
+      "folders": [
+        "02-Engineering/Architecture/Components"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "planned",
+        "active",
+        "deprecated"
+      ],
+      "defaultStatus": "active",
+      "required": [],
+      "props": [
+        "repo",
+        "path",
+        "owner_role",
+        "runtime",
+        "depends_on",
+        "data_stores"
+      ],
+      "sections": [
+        "Purpose",
+        "Responsibilities and boundaries",
+        "Interfaces",
+        "Data and tenancy",
+        "Operations",
+        "Known issues and tech debt"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "integration": {
+      "description": "External integration (payments, auth provider, email, analytics, partner APIs). Contract, failure modes, cost.",
+      "folders": [
+        "02-Engineering/Integrations"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "idea",
+        "planned",
+        "building",
+        "live",
+        "deprecated"
+      ],
+      "defaultStatus": "planned",
+      "required": [
+        "provider"
+      ],
+      "props": [
+        "provider",
+        "direction",
+        "auth",
+        "criticality"
+      ],
+      "sections": [
+        "Purpose",
+        "Contract",
+        "Auth and secrets handling",
+        "Failure modes",
+        "Cost and limits"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "incident": {
+      "description": "Incident report and blameless postmortem in one note. One note per incident, from detection to follow-ups.",
+      "folders": [
+        "03-Operations/Incidents"
+      ],
+      "prefix": "INC",
+      "idWidth": 4,
+      "statuses": [
+        "open",
+        "mitigated",
+        "resolved",
+        "postmortem-done"
+      ],
+      "defaultStatus": "open",
+      "required": [
+        "severity"
+      ],
+      "props": [
+        "severity",
+        "detected",
+        "mitigated",
+        "resolved",
+        "affected",
+        "customer_impact",
+        "commander",
+        "detection_source"
+      ],
+      "sections": [
+        "Summary",
+        "Impact",
+        "Timeline",
+        "Root cause",
+        "Resolution",
+        "Contributing factors",
+        "What went well",
+        "What went poorly",
+        "Action items",
+        "Follow-ups for docs and runbooks"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "runbook": {
+      "description": "Operational procedure that a tired person (or agent) can follow at 3am.",
+      "folders": [
+        "03-Operations/Runbooks"
+      ],
+      "prefix": "RB",
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "active",
+        "deprecated"
+      ],
+      "defaultStatus": "draft",
+      "required": [
+        "service"
+      ],
+      "props": [
+        "service",
+        "owner",
+        "last_tested"
+      ],
+      "sections": [
+        "When to use",
+        "Prerequisites and access",
+        "Steps",
+        "Verify",
+        "Rollback",
+        "Escalation"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "release": {
+      "description": "Release record: what shipped, migrations, verification, rollback.",
+      "folders": [
+        "03-Operations/Releases"
+      ],
+      "prefix": "REL",
+      "idWidth": 4,
+      "statuses": [
+        "planned",
+        "released",
+        "rolled-back"
+      ],
+      "defaultStatus": "planned",
+      "required": [],
+      "props": [
+        "version",
+        "released",
+        "environment",
+        "components"
+      ],
+      "sections": [
+        "Scope",
+        "Changes",
+        "Migrations and flags",
+        "Verification",
+        "Rollback plan"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "threat-model": {
+      "description": "Threat model for a component or flow (data isolation, admin access, integrations).",
+      "folders": [
+        "03-Operations/Security/Threat-Models"
+      ],
+      "prefix": "TM",
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "active",
+        "superseded"
+      ],
+      "defaultStatus": "draft",
+      "required": [
+        "component"
+      ],
+      "props": [
+        "component",
+        "methodology"
+      ],
+      "sections": [
+        "Scope and assets",
+        "Trust boundaries",
+        "Threats",
+        "Mitigations",
+        "Residual risk",
+        "Verification"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "spec": {
+      "description": "Product feature spec: problem, users, requirements, acceptance criteria.",
+      "folders": [
+        "01-Product/Specs"
+      ],
+      "prefix": "SPEC",
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "in-review",
+        "approved",
+        "building",
+        "shipped",
+        "dropped"
+      ],
+      "defaultStatus": "draft",
+      "required": [],
+      "props": [
+        "project",
+        "area",
+        "persona"
+      ],
+      "sections": [
+        "Problem",
+        "Users and jobs to be done",
+        "Requirements",
+        "Out of scope",
+        "Success metrics",
+        "Design notes",
+        "Open questions"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "persona": {
+      "description": "User/customer persona with jobs, pains and permissions mapping.",
+      "folders": [
+        "01-Product/Personas"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "active"
+      ],
+      "defaultStatus": "draft",
+      "required": [
+        "role"
+      ],
+      "props": [
+        "role",
+        "segment"
+      ],
+      "sections": [
+        "Who they are",
+        "Jobs to be done",
+        "Pains today",
+        "What good looks like",
+        "Permissions and access"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "competitor": {
+      "description": "Competitor profile: positioning, pricing, strengths, gaps. Sources required.",
+      "folders": [
+        "01-Product/Competitive"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "active",
+        "stale"
+      ],
+      "defaultStatus": "draft",
+      "required": [
+        "sources"
+      ],
+      "props": [
+        "segment",
+        "pricing",
+        "url",
+        "last_reviewed",
+        "sources"
+      ],
+      "sections": [
+        "Positioning",
+        "Strengths",
+        "Gaps",
+        "Pricing",
+        "Where we win and lose"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "research": {
+      "description": "User research: interview, survey or analysis. Roles only, no personal data.",
+      "folders": [
+        "01-Product/Research"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "planned",
+        "done",
+        "synthesized"
+      ],
+      "defaultStatus": "planned",
+      "required": [],
+      "props": [
+        "method",
+        "participants",
+        "date",
+        "sources"
+      ],
+      "sections": [
+        "Goal",
+        "Method and participants",
+        "Findings",
+        "Quotes",
+        "Implications",
+        "Follow-ups"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "decision": {
+      "description": "Non-engineering decision record (product scope, pricing, hiring, vendor). Engineering uses adr.",
+      "folders": [
+        "01-Product/Decisions",
+        "06-Business/Decisions"
+      ],
+      "prefix": "DEC",
+      "idWidth": 4,
+      "statuses": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "superseded"
+      ],
+      "defaultStatus": "proposed",
+      "required": [],
+      "props": [
+        "deciders",
+        "decided",
+        "supersedes",
+        "superseded_by"
+      ],
+      "sections": [
+        "Context",
+        "Decision",
+        "Options considered",
+        "Consequences",
+        "Revisit when"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "project": {
+      "description": "Project hub: objective, scope, success criteria. Work items and plans link here via the project property.",
+      "folders": [
+        "07-Planning/Projects"
+      ],
+      "prefix": "PRJ",
+      "idWidth": 4,
+      "statuses": [
+        "idea",
+        "planned",
+        "active",
+        "paused",
+        "done",
+        "cancelled"
+      ],
+      "defaultStatus": "idea",
+      "required": [],
+      "props": [
+        "owner",
+        "phase",
+        "target_date"
+      ],
+      "sections": [
+        "Objective",
+        "Success criteria",
+        "Scope",
+        "Plan and work",
+        "Risks",
+        "Status log"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "plan": {
+      "description": "Implementation plan written BEFORE coding: approach, ordered steps, tests, rollback. Human approves.",
+      "folders": [
+        "07-Planning/Plans"
+      ],
+      "prefix": "PLAN",
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "in-review",
+        "approved",
+        "in-progress",
+        "done",
+        "abandoned"
+      ],
+      "defaultStatus": "draft",
+      "required": [],
+      "props": [
+        "project",
+        "spec",
+        "rfc",
+        "area",
+        "work_items"
+      ],
+      "sections": [
+        "Goal",
+        "Context and constraints",
+        "Approach",
+        "Steps",
+        "Risks and mitigations",
+        "Test strategy",
+        "Rollback",
+        "Definition of done"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "work-item": {
+      "description": "Unit of work (task, bug, chore). Claimed by one assignee at a time. Status drives the Work Board.",
+      "folders": [
+        "07-Planning/Work-Items"
+      ],
+      "prefix": "WI",
+      "idWidth": 4,
+      "statuses": [
+        "backlog",
+        "ready",
+        "in-progress",
+        "in-review",
+        "blocked",
+        "done",
+        "cancelled"
+      ],
+      "defaultStatus": "backlog",
+      "required": [
+        "priority",
+        "assignee"
+      ],
+      "props": [
+        "priority",
+        "project",
+        "assignee",
+        "area",
+        "sprint",
+        "due",
+        "estimate",
+        "blocked_by",
+        "repo_refs",
+        "pr"
+      ],
+      "sections": [
+        "Outcome",
+        "Acceptance criteria",
+        "Context",
+        "Notes and log"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "sprint": {
+      "description": "Time-boxed iteration (weekly or two-weekly).",
+      "folders": [
+        "07-Planning/Sprints"
+      ],
+      "prefix": "SPR",
+      "idWidth": 4,
+      "statuses": [
+        "planned",
+        "active",
+        "done"
+      ],
+      "defaultStatus": "planned",
+      "required": [],
+      "props": [
+        "start",
+        "end",
+        "goal"
+      ],
+      "sections": [
+        "Goal",
+        "Committed work",
+        "Outcome",
+        "Retro"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "roadmap": {
+      "description": "Roadmap note (now / next / later) for a horizon.",
+      "folders": [
+        "07-Planning/Roadmap"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "active",
+        "superseded"
+      ],
+      "defaultStatus": "draft",
+      "required": [],
+      "props": [
+        "horizon"
+      ],
+      "sections": [
+        "Now",
+        "Next",
+        "Later",
+        "Not doing",
+        "Dependencies and risks"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "domain-note": {
+      "description": "Domain knowledge (rules, regulations, standards, how the business works) with citations. Agents may draft; only humans verify.",
+      "folders": [
+        "04-Domain"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "verified",
+        "stale"
+      ],
+      "defaultStatus": "draft",
+      "required": [
+        "sources",
+        "confidence"
+      ],
+      "props": [
+        "topic",
+        "jurisdiction",
+        "confidence",
+        "sources",
+        "last_verified",
+        "verified_by",
+        "safety_critical"
+      ],
+      "sections": [
+        "Summary",
+        "Details",
+        "How it affects the product",
+        "Sources",
+        "Open questions"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "data-source": {
+      "description": "External data source the product consumes (public datasets, partner feeds, third-party APIs used as data).",
+      "folders": [
+        "04-Domain/Data-Sources"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "planned",
+        "active",
+        "deprecated"
+      ],
+      "defaultStatus": "planned",
+      "required": [
+        "provider",
+        "cadence"
+      ],
+      "props": [
+        "provider",
+        "cadence",
+        "format",
+        "pipeline",
+        "safety_critical",
+        "cost",
+        "license",
+        "last_verified"
+      ],
+      "sections": [
+        "What it provides",
+        "Cadence and freshness",
+        "Format and parsing notes",
+        "Pipeline and storage",
+        "Validation and failure handling",
+        "Risks"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "campaign": {
+      "description": "Marketing or outreach campaign with goal, audience, channels and results.",
+      "folders": [
+        "05-Go-To-Market/Campaigns"
+      ],
+      "prefix": "CMP",
+      "idWidth": 4,
+      "statuses": [
+        "idea",
+        "planned",
+        "live",
+        "done",
+        "cancelled"
+      ],
+      "defaultStatus": "idea",
+      "required": [],
+      "props": [
+        "channel",
+        "audience",
+        "goal",
+        "metric",
+        "start",
+        "end",
+        "budget"
+      ],
+      "sections": [
+        "Goal and metric",
+        "Audience and message",
+        "Channels and assets",
+        "Plan and timeline",
+        "Results",
+        "Learnings"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "content": {
+      "description": "A piece of content (blog, post, email, landing copy) through its lifecycle.",
+      "folders": [
+        "05-Go-To-Market/Content"
+      ],
+      "prefix": "CNT",
+      "idWidth": 4,
+      "statuses": [
+        "idea",
+        "drafting",
+        "in-review",
+        "scheduled",
+        "published",
+        "retired"
+      ],
+      "defaultStatus": "idea",
+      "required": [],
+      "props": [
+        "channel",
+        "campaign",
+        "persona",
+        "keyword",
+        "publish_date",
+        "url"
+      ],
+      "sections": [
+        "Brief",
+        "Draft",
+        "Review checklist",
+        "Distribution",
+        "Performance"
+      ],
+      "filename": "{id} {title}",
+      "subdir": null
+    },
+    "account": {
+      "description": "Organization-level prospect/customer record (CRM-lite). No personal contact details.",
+      "folders": [
+        "05-Go-To-Market/Accounts"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "prospect",
+        "trial",
+        "customer",
+        "churned",
+        "lost"
+      ],
+      "defaultStatus": "prospect",
+      "required": [],
+      "props": [
+        "segment",
+        "fleet_size",
+        "source",
+        "owner",
+        "next_step",
+        "next_step_date"
+      ],
+      "sections": [
+        "Snapshot",
+        "Needs and fit",
+        "Objections",
+        "Interaction log",
+        "Next steps"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "vendor": {
+      "description": "Vendor/tool we depend on (cloud, auth, payments...). Cost, lock-in, alternatives.",
+      "folders": [
+        "06-Business/Vendors"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "evaluating",
+        "active",
+        "deprecated"
+      ],
+      "defaultStatus": "evaluating",
+      "required": [],
+      "props": [
+        "category",
+        "monthly_cost",
+        "renewal",
+        "owner",
+        "risk",
+        "data_shared"
+      ],
+      "sections": [
+        "What we use it for",
+        "Cost and limits",
+        "Risks and lock-in",
+        "Alternatives"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "agent": {
+      "description": "Agent role charter: mission, ownership, write scope, escalation. Knowledge doc; the executable agent lives in .claude/agents.",
+      "folders": [
+        "08-Agents/Roster"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "active",
+        "dormant",
+        "retired"
+      ],
+      "defaultStatus": "active",
+      "required": [
+        "role",
+        "department"
+      ],
+      "props": [
+        "role",
+        "department",
+        "owns",
+        "vault_writes",
+        "tools",
+        "launch"
+      ],
+      "sections": [
+        "Mission",
+        "Owns",
+        "Reads",
+        "Never",
+        "Escalate to a human when",
+        "Definition of done"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "session-log": {
+      "description": "What an agent did in one session. Written at the end of every session. Append-only history.",
+      "folders": [
+        "08-Agents/Session-Logs"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "complete",
+        "partial",
+        "blocked"
+      ],
+      "defaultStatus": "complete",
+      "required": [
+        "agent"
+      ],
+      "props": [
+        "agent",
+        "work_items",
+        "started",
+        "ended",
+        "commit_refs"
+      ],
+      "sections": [
+        "Goal",
+        "What I did",
+        "Decisions made",
+        "Notes changed",
+        "Open items and next steps",
+        "Handoffs"
+      ],
+      "filename": "{date} {role} - {title}",
+      "subdir": "{yyyy-mm}"
+    },
+    "handoff": {
+      "description": "Agent-to-agent (or agent-to-human) handoff with everything the receiver needs.",
+      "folders": [
+        "08-Agents/Handoffs"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "open",
+        "accepted",
+        "done",
+        "rejected"
+      ],
+      "defaultStatus": "open",
+      "required": [
+        "from_role",
+        "to_role"
+      ],
+      "props": [
+        "from_role",
+        "to_role",
+        "work_item",
+        "urgency"
+      ],
+      "sections": [
+        "Context",
+        "Done so far",
+        "What is needed",
+        "Where to look",
+        "Risks and traps"
+      ],
+      "filename": "{date} {title}",
+      "subdir": null
+    },
+    "learning": {
+      "description": "A durable lesson agents should apply next time (pitfall, convention, workaround).",
+      "folders": [
+        "08-Agents/Learnings"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "active",
+        "obsolete"
+      ],
+      "defaultStatus": "draft",
+      "required": [],
+      "props": [
+        "scope",
+        "source"
+      ],
+      "sections": [
+        "Lesson",
+        "Evidence",
+        "How to apply",
+        "Stops applying when"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "daily": {
+      "description": "Daily note (human).",
+      "folders": [
+        "09-Journal/Daily"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": null,
+      "defaultStatus": null,
+      "required": [],
+      "props": [],
+      "sections": [
+        "Focus",
+        "Notes",
+        "Done",
+        "Tomorrow"
+      ],
+      "filename": "{date}",
+      "subdir": "{yyyy}"
+    },
+    "weekly": {
+      "description": "Weekly review: outcomes, decisions, risks, agent activity roll-up.",
+      "folders": [
+        "09-Journal/Weekly"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": null,
+      "defaultStatus": null,
+      "required": [],
+      "props": [
+        "week"
+      ],
+      "sections": [
+        "Wins",
+        "Work shipped",
+        "Decisions",
+        "Risks and blockers",
+        "Agent review",
+        "Next week"
+      ],
+      "filename": "{isoweek}",
+      "subdir": null
+    },
+    "meeting": {
+      "description": "Meeting or call notes (roles, not personal data).",
+      "folders": [
+        "09-Journal/Meetings"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "scheduled",
+        "done"
+      ],
+      "defaultStatus": "done",
+      "required": [],
+      "props": [
+        "date",
+        "attendees"
+      ],
+      "sections": [
+        "Agenda",
+        "Notes",
+        "Decisions",
+        "Actions"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "doc": {
+      "description": "General documentation page. Allowed in any folder.",
+      "folders": [
+        "*"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "draft",
+        "active",
+        "archived"
+      ],
+      "defaultStatus": "draft",
+      "required": [],
+      "props": [
+        "audience"
+      ],
+      "sections": [
+        "Summary"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    },
+    "reference": {
+      "description": "Clipped or imported external material (Web Clipper target).",
+      "folders": [
+        "90-Reference"
+      ],
+      "prefix": null,
+      "idWidth": 4,
+      "statuses": [
+        "captured",
+        "summarized"
+      ],
+      "defaultStatus": "captured",
+      "required": [],
+      "props": [
+        "source",
+        "clipped"
+      ],
+      "sections": [
+        "Summary",
+        "Why it matters",
+        "Notes"
+      ],
+      "filename": "{title}",
+      "subdir": null
+    }
+  }
+}

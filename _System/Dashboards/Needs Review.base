@@ -1,0 +1,39 @@
+filters:
+  and:
+    - 'reviewed == false'
+    - 'author != "human"'
+    - 'type != "session-log"'
+    - 'type != "handoff"'
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+properties:
+  author:
+    displayName: Author
+  file.folder:
+    displayName: Folder
+views:
+  - type: table
+    name: Awaiting review
+    order:
+      - file.name
+      - type
+      - status
+      - author
+      - updated
+      - file.folder
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: By type
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - author
+      - updated
+    sort:
+      - property: updated
+        direction: DESC

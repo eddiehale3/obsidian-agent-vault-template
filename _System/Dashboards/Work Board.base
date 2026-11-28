@@ -1,0 +1,72 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+    - 'type == "work-item"'
+    - 'status != "done"'
+    - 'status != "cancelled"'
+formulas:
+  idle_days: 'if(updated, (now() - date(updated)).days, "")'
+properties:
+  assignee:
+    displayName: Assignee
+  priority:
+    displayName: Priority
+  formula.idle_days:
+    displayName: Idle days
+views:
+  - type: table
+    name: In flight
+    filters:
+      or:
+        - 'status == "in-progress"'
+        - 'status == "in-review"'
+        - 'status == "blocked"'
+    order:
+      - file.name
+      - status
+      - assignee
+      - priority
+      - area
+      - formula.idle_days
+    sort:
+      - property: priority
+        direction: ASC
+  - type: table
+    name: Ready to claim
+    filters:
+      and:
+        - 'status == "ready"'
+        - 'assignee == "unassigned"'
+    order:
+      - file.name
+      - priority
+      - area
+      - project
+    sort:
+      - property: priority
+        direction: ASC
+  - type: table
+    name: Board
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - priority
+      - assignee
+      - area
+      - project
+    sort:
+      - property: priority
+        direction: ASC
+  - type: table
+    name: Blocked
+    filters:
+      and:
+        - 'status == "blocked"'
+    order:
+      - file.name
+      - assignee
+      - blocked_by
+      - formula.idle_days

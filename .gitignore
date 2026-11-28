@@ -1,0 +1,23 @@
+# Obsidian: per-machine state and third-party plugin code stay out of git
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspaces.json
+.obsidian/plugins/
+.obsidian/themes/
+.obsidian/cache
+.obsidian/graph.json
+.trash/
+
+# Secrets and local config
+.env
+.env.*
+.claude/settings.local.json
+.claude/worktrees/
+
+# Tooling
+node_modules/
+.smart-env/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

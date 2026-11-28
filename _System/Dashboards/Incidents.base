@@ -1,0 +1,52 @@
+filters:
+  and:
+    - '!file.inFolder("_System")'
+    - '!file.inFolder("99-Archive")'
+    - 'type == "incident"'
+properties:
+  severity:
+    displayName: Severity
+  customer_impact:
+    displayName: Customer impact
+views:
+  - type: table
+    name: Open
+    filters:
+      and:
+        - 'status != "resolved"'
+        - 'status != "postmortem-done"'
+    order:
+      - file.name
+      - severity
+      - status
+      - detected
+      - commander
+    sort:
+      - property: severity
+        direction: ASC
+  - type: table
+    name: Postmortems due
+    filters:
+      and:
+        - 'status == "resolved"'
+    order:
+      - file.name
+      - severity
+      - resolved
+      - customer_impact
+    sort:
+      - property: resolved
+        direction: ASC
+  - type: table
+    name: All by severity
+    groupBy:
+      property: severity
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - detected
+      - resolved
+    sort:
+      - property: detected
+        direction: DESC
