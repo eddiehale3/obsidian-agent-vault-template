@@ -291,9 +291,10 @@ export class Vault {
     for (const [k, v] of Object.entries(roles)) if (k !== '*' && k.includes('*') && globToRegExp(k).test(role)) return v;
     return roles['*'];
   }
-  guard(filePath, role) {
+  guard(filePath, role, { allowOutside = false } = {}) {
     const rel = this.rel(filePath);
-    if (rel.startsWith('..')) return { allow: false, reason: `path is outside the vault: ${filePath}` };
+    // allowOutside: the session started in a code repo with these hooks added via --settings; code paths follow that repo's own rules.
+    if (rel.startsWith('..')) return allowOutside ? { allow: true } : { allow: false, reason: `path is outside the vault: ${filePath}` };
     if (matchesAny(rel, this.config.protected) && !matchesAny(rel, this.config.protectedExceptions || [])) {
       return { allow: false, reason: `${rel} is protected (human-only). Propose the change in 00-Inbox/ or a handoff note in 08-Agents/Handoffs/.` };
     }
@@ -381,9 +382,22 @@ export class Vault {
     section('Ready to claim', ready, (n) => `${nm(n)} [${n.fm.priority}, area: ${n.fm.area || '-'}]`);
     const openInc = of('incident', (f) => f.status !== 'postmortem-done' && f.status !== 'resolved');
     if (openInc.length) section('Open incidents', openInc, (n) => `${nm(n)} [${n.fm.severity}, ${n.fm.status}]`);
-    const openHand = of('handoff', (f) => f.status === 'open');
+    const forHuman = (f) => String(f.to_role || '').trim() === 'human';
+    const openHand = of('handoff', (f) => f.status === 'open' && !forHuman(f));
     if (openHand.length) section('Open handoffs', openHand, (n) => `${nm(n)} [${n.fm.from_role} -> ${n.fm.to_role}]`);
-    const review = typed.filter((n) => String(n.fm.author || '').startsWith('agent:') && n.fm.reviewed === false && !['session-log', 'handoff'].includes(n.fm.type));
+    // Owner decision queue: handoffs addressed to the human, then human work items that can start now.
+    const decisions = of('handoff', (f) => ['open', 'accepted'].includes(f.status) && forHuman(f));
+    const blocks = (n) => of('work-item', (f) => !['done', 'cancelled'].includes(f.status) && [].concat(f.blocked_by || []).some((b) => String(b).includes(nm(n).split(' ')[0]))).length;
+    const humanOpen = of('work-item', (f) => f.assignee === 'human' && !['done', 'cancelled'].includes(f.status))
+      .map((n) => ({ ...n, blocks: blocks(n) }))
+      .sort((a, b) => b.blocks - a.blocks || String(a.fm.priority).localeCompare(String(b.fm.priority)));
+    if (decisions.length || humanOpen.length || !role) {
+      section('Waiting on you: decisions', decisions, (n) => `${nm(n)} [from ${n.fm.from_role}, ${n.fm.urgency || 'normal'}]`);
+      section('Waiting on you: your work items', humanOpen, (n) => `${nm(n)} [${n.fm.priority}, ${n.fm.status}${n.blocks ? `, blocks ${n.blocks}` : ''}]`);
+    }
+    // Review gates only the types listed in config.reviewTypes (decisions, specs, plans, safety notes, charters); logs and work items don't wait on a human.
+    const gated = this.config.reviewTypes;
+    const review = typed.filter((n) => String(n.fm.author || '').startsWith('agent:') && n.fm.reviewed === false && (gated ? gated.includes(n.fm.type) : !['session-log', 'handoff'].includes(n.fm.type)));
     section('Agent notes awaiting human review', review, (n) => n.rel);
     const inbox = this.files.filter((f) => f.startsWith('00-Inbox/') && f.endsWith('.md') && !f.endsWith('_README.md'));
     out.push(`\nInbox: ${inbox.length} item(s)`);
@@ -446,7 +460,7 @@ export function main(argv = process.argv.slice(2)) {
       const input = readStdinJson();
       const fp = input.tool_input?.file_path || input.tool_input?.notebook_path;
       if (!fp) return 0;
-      const d = v.guard(path.resolve(input.cwd || v.root, fp), process.env.VAULT_AGENT_ROLE || '');
+      const d = v.guard(path.resolve(input.cwd || v.root, fp), process.env.VAULT_AGENT_ROLE || '', { allowOutside: !!args['allow-outside'] });
       if (!d.allow) { console.error(`Vault guard: ${d.reason}`); return 2; }
       return 0;
     }
@@ -479,7 +493,7 @@ export function main(argv = process.argv.slice(2)) {
       return errors || (args.strict && warns) ? 1 : 0;
     }
     default:
-      console.log('usage: node scripts/vault.mjs <orient|new|next-id|lint|guard> [...]\n  orient [--brief]\n  new <type> "<title>" [--author A] [--status S] [--set k=v]... [--subdir D] [--dry-run]\n  next-id <type>\n  lint [paths...] [--changed] [--strict]');
+      console.log('usage: node scripts/vault.mjs <orient|new|next-id|lint|guard> [...]\n  orient [--brief]\n  new <type> "<title>" [--author A] [--status S] [--set k=v]... [--subdir D] [--dry-run]\n  next-id <type>\n  lint [paths...] [--changed] [--strict]\n  guard [--allow-outside]   (PreToolUse hook; reads the tool call on stdin)');
       return cmd ? 1 : 0;
   }
 }

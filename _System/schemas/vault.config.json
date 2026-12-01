@@ -28,6 +28,7 @@
     "_System"
   ],
   "archiveFolder": "99-Archive",
+  "reviewTypes": ["adr", "rfc", "decision", "spec", "plan", "runbook", "threat-model", "domain-note", "data-source", "agent", "roadmap", "content", "campaign", "persona"],
   "skipFiles": [
     "_README.md",
     "README.md",

@@ -2,12 +2,12 @@
 type: doc
 status: active
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-01
 author: human
 reviewed: true
 reviewed_by: human
 tags: [playbook]
-related: ["[[Multi-Agent Protocol]]", "[[Agent Setup]]"]
+related: ["[[Multi-Agent Protocol]]", "[[Agent Setup]]", "[[Autonomy]]"]
 audience: humans launching agents, and the agents
 ---
 
@@ -35,35 +35,7 @@ VAULT_AGENT_ROLE=<role> claude
 ```
 
 ## Autonomy
-<!-- TODO(setup): adjust to how involved you want to be. This default keeps the human for secrets, high-risk areas and real decisions. -->
-The human is involved only for secrets, high-risk areas, things that are hard to undo, and real decisions. Everything else the agent decides, does, and records in the item's log.
-
-### Escalate: stop that piece of work and ask the human
-1. **Secrets and personal data:** anything that looks like a credential, token, key, `.env` value or personal detail, found or needed. Check the content before reporting (a placeholder is not a secret).
-2. **Third-party configuration** the agent can't see or change itself: auth providers, payment dashboards, cloud consoles.
-3. **High-risk areas** (`AGENTS.md` section 8): open the PR, set the item `in-review`, and do not merge. Carry on with other unblocked work meanwhile.
-4. **Hard to undo:** deleting or retiring code, branches or data; force pushes; tags; a migration that drops or rewrites data.
-5. **Real decisions:**
-   - a new dependency, service or framework;
-   - going against an accepted ADR, an approved plan or a human decision recorded in a note;
-   - a product change: fields, roles, what a user can see or do;
-   - any rule in a regulated or high-risk domain (cite a source, or ask).
-
-### Decide alone, then log it
-- How to implement the item: structure, names, helpers, test design, file layout.
-- Departures from the item's wording that keep its outcome. Write the departure and the reason in the log.
-- Small fixes outside the item that the checks need (a lint error, a type fix). Make each one its own commit.
-- Follow-up work found along the way: record it in the log, or create a backlog work item. Do not stop for it.
-- Marking an item `done` once its PR is merged, and moving on to the next unblocked item.
-
-### Merging
-Outside the escalate list, the agent merges its own PR once all CI checks pass, sets the item `done`, and starts the next unblocked item in its lane. Where a repo has no CI, "checks pass" means typecheck, lint and tests run locally, with the output in the PR. The human reviews merged work in a batch at the end of each phase. Make CI required on `main` (branch protection) before you allow this.
-
-### Asking well
-- Batch questions: carry on with everything not blocked by a question, and ask everything at once.
-- Every question has options and a recommendation, so the human can answer in one word.
-- Do not ask permission to start, continue, merge an item that is not on the escalate list, or mark it done. Do not ask the human to confirm what the item or a note already says.
-- Report at the end of a session: what merged, what is waiting in review and why, decisions made alone, questions.
+How much the agent decides alone, and what it escalates, is in [[Autonomy]] (`_System/Autonomy.md`). It applies to every role. In short: escalate secrets, third-party configuration, high-risk areas, hard-to-undo actions and real decisions; decide and log everything else; merge your own PR on green checks unless it touches the escalate list. Questions for the owner go in one place: a handoff with `to_role: human`.
 
 ## Prompt template
 Replace `{{START}}` with the first work item's full file name without `.md`, `{{ROLE}}` with the role, and `{{VAULT}}` with the path to the vault (`../my-vault` from a code repo, `.` in the vault).
@@ -77,8 +49,8 @@ Start:
 1. Read {{VAULT}}/AGENTS.md and follow it. If you started outside the vault, its hooks do not
    run: run `node {{VAULT}}/scripts/vault.mjs orient` now and lint yourself before finishing.
 2. Read your charter {{VAULT}}/08-Agents/Roster/{{ROLE}}.md (eng-* roles without one: eng-core.md).
-3. Read the "Autonomy" section of {{VAULT}}/08-Agents/Playbooks/Pick up a work item.md. It
-   decides when you ask me and when you decide alone. Follow it exactly.
+3. Read {{VAULT}}/_System/Autonomy.md. It decides when you ask me and when you decide
+   alone. Follow it exactly. Ask me with a handoff (to_role: human), not in chat.
 4. Start with {{VAULT}}/07-Planning/Work-Items/{{START}}.md.
 
 For each item:

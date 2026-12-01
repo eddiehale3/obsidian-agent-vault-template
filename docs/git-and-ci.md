@@ -41,6 +41,27 @@ To let agents merge their own vault PRs safely, make CI required on `main`. In G
 
 On private repos this needs a paid GitHub plan. Without it, keep merging agent PRs yourself.
 
+## Letting agents merge their own PRs
+
+`_System/Autonomy.md` lets an agent merge its own PR when checks pass, unless the change touches the escalate list. Make GitHub enforce the escalate list rather than trusting instructions alone. Do this once per code repo:
+
+1. **Give agents their own GitHub identity.** One machine account (for example `my-project-bot`) for all roles. Code-owner review only works if the PR author isn't you: GitHub won't let you approve your own PR, and if agents use your login they can satisfy or bypass the rule themselves.
+   - A fine-grained token can't act on another user's repo as a collaborator. Either move the repos into a free organization (bot as a member, token limited to those repos), or keep them and use a classic token with the `repo` scope.
+   - Role on each repo: **Write**, never Maintain or Admin. Fine-grained permissions: Contents and Pull requests read/write; Commit statuses and Actions read; Workflows none (so agents can't edit CI); Administration, Secrets and Environments none. Expiry 90 days.
+2. **Add `.github/CODEOWNERS`** naming yourself for the paths on your escalate list (auth, data isolation, migrations, CI config, dependency manifests). Adjust to the real layout:
+   ```text
+   /src/auth/        @your-handle
+   /src/db/          @your-handle
+   /migrations/      @your-handle
+   /.github/         @your-handle
+   /package.json     @your-handle
+   ```
+   The vault itself doesn't need one: `vault-lint` already rejects agent branches that touch protected paths.
+3. **Ruleset on the default branch** (Settings → Rules → Rulesets): require a pull request with **required approvals 0** and **Require review from Code Owners** on; require status checks; block force pushes; add no bypass for the bot. With 0 required approvals, a PR that touches no code-owner path merges on green checks alone, and a PR that touches one waits for you.
+4. **Test it:** have the bot open a PR that changes only a README (it should merge on green) and one that changes a file under an owned path (it should wait for you).
+
+Until a repo has required checks and code-owner review, agents there follow the escalate list by instruction only.
+
 ## Pull request template
 
 `.github/pull_request_template.md` asks for:

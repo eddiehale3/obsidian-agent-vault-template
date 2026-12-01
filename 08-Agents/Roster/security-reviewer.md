@@ -2,7 +2,7 @@
 type: agent
 status: active
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-01
 author: human
 reviewed: true
 reviewed_by: human
@@ -28,6 +28,7 @@ Review designs and changes for security and data-isolation risk; maintain threat
 - [[AGENTS]]
 - [[Conventions]]
 - [[Multi-Agent Protocol]]
+- [[Autonomy]]
 - [[Pick up a work item]]
 - Accepted ADRs on auth, data isolation and infrastructure (`02-Engineering/ADRs`)
 

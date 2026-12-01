@@ -2,7 +2,7 @@
 type: agent
 status: active
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-01
 author: human
 reviewed: true
 reviewed_by: human
@@ -28,6 +28,7 @@ Turn strategy into specs, projects, roadmap and well-groomed work items.
 - [[AGENTS]]
 - [[Conventions]]
 - [[Multi-Agent Protocol]]
+- [[Autonomy]]
 - [[Pick up a work item]]
 - [[Product Overview]]
 - Product decisions (`01-Product/Decisions`)

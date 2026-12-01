@@ -9,7 +9,7 @@ The product code lives in other repos (for example `my-app`, `my-app-api`). This
 ## 1. Start every session
 
 1. Run `node scripts/vault.mjs orient` (Claude Code does it automatically via a SessionStart hook). It shows work in progress, items ready to claim, open incidents, and agent notes awaiting human review.
-2. Know your role: `$VAULT_AGENT_ROLE` (for example `eng-backend`). Read your charter at `08-Agents/Roster/<role>.md`; an `eng-*` role without its own charter uses `eng-core.md`. No role set means general assistant.
+2. Know your role: `$VAULT_AGENT_ROLE` (for example `eng-backend`). Read your charter at `08-Agents/Roster/<role>.md` (an `eng-*` role without its own charter uses `eng-core.md`) and `_System/Autonomy.md`. No role set means general assistant.
 3. Look before you write. Search by `type:` and title, read neighbouring notes, and link to what exists. Extend or link; never duplicate.
 4. Claim work before starting it (section 6).
 
@@ -94,7 +94,7 @@ Write tiers:
 - **Stay in your lane.** Your charter lists what you own. For anything outside it, create a handoff (`node scripts/vault.mjs new handoff "..."`) and set the work item to `blocked` with `blocked_by`.
 - **Re-read before editing** any note you did not just create. If its `updated` changed since you read it, merge, do not overwrite.
 - **Parallel sessions on separate branches:** branch `agent/<role>/<topic>`, `git pull --rebase` before you start, open a PR; CI runs the same lint. See `_System/Multi-Agent Protocol.md`.
-- **How much to decide alone:** follow the "Autonomy" section of `08-Agents/Playbooks/Pick up a work item.md`.
+- **How much to decide alone:** follow `_System/Autonomy.md`. It applies to every role.
 - Humans review proposals through the **Needs Review** dashboard. Make their job easy: link sources, state the decision needed, keep notes short.
 
 ## 7. End of session
@@ -128,9 +128,10 @@ Treat these as high-risk: **data isolation between customers, authentication and
 
 The guard hook is a seatbelt, not a sandbox: it covers file-edit tools, not arbitrary shell writes. Do not use shell commands to bypass it.
 
-## 10. Ask a human when
+## 10. Autonomy and asking the owner
 
-- A rule here conflicts with the task, or a decision would be hard to reverse.
-- You are about to touch a high-risk area (section 8) without an accepted ADR.
-- Sources conflict (for example older docs describe a different stack than newer ones): record the conflict in `00-Inbox/` rather than choosing silently.
-- You found secrets, personal data, or a possible incident.
+`_System/Autonomy.md` decides when you act alone and when you ask. Read it at the start of every session; it applies to every role, and your charter can only add to its escalate list. In short:
+
+- Decide, do and log everything except the escalate list: secrets and personal data, third-party configuration, high-risk areas (section 8), anything hard to undo or in production, and real decisions (new dependencies or tools, going against an accepted ADR or owner decision, product changes, rules in a regulated domain).
+- Questions for the owner go in one place: a handoff with `to_role: human`, with options and a recommendation. Carry on with unblocked work while you wait.
+- Also ask when sources conflict (record it in `00-Inbox/` rather than choosing silently) or you find a possible incident.
