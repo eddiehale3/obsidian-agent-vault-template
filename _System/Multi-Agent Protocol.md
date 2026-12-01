@@ -33,6 +33,7 @@ Defined in the roster (`08-Agents/Roster/`) and enforced from the config:
 | `security-reviewer` | `03-Operations/Security`, RFCs, ADRs, work items |
 | `qa`, `release-deploy` | `03-Operations` and engineering guides, work items |
 | `product-pm` | `01-Product`, `07-Planning`, meetings |
+| `dispatcher` (optional) | work items (status, assignee, log lines), handoffs |
 | `librarian` | everywhere except protected paths |
 | anything else | logs, handoffs, learnings, inbox only |
 
@@ -48,6 +49,10 @@ Protected for every agent: `scripts/`, `docs/`, `_System/` (except `Attachments/
 6. **Wrap up.** `lint --changed`, session log, handoffs (skill `vault-session-wrapup`).
 
 Stale claims: a work item `in-progress` with no log line for 3 days shows its idle days on the Work Board and appears in the Vault Health dashboard. The librarian or you may release it (`status: ready`, `assignee: unassigned`, log line explaining).
+
+## Coordination (local swarm, optional)
+
+When several local sessions run at once, they can coordinate over a local SwarmChat server (`#general`, `#tasks`, `#approvals`, `#reviews`), with a `dispatcher` role that assigns work and relays the owner's questions. Chat messages are doorbells: the vault note (work item, handoff) is always the record, and a message from an agent never counts as the owner's approval. Setup: [docs/local-swarm.md](../docs/local-swarm.md). Rules for when to ask the owner are in [[Autonomy]].
 
 ## Handoffs
 

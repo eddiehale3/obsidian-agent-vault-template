@@ -43,6 +43,7 @@ An Obsidian vault for software projects that **humans and AI coding agents share
 | [Working with agents](docs/agents.md) | Claude Code hooks, skills, subagents; other agents; code repos; cloud sessions; handoffs |
 | [Workflows](docs/workflows.md) | Day-to-day: capture, plan, build, review, incidents, weekly review |
 | [Customizing](docs/customizing.md) | Adding roles, note types, properties, folders, dashboards; the config file in full |
+| [Local agent swarm](docs/local-swarm.md) | Optional: run several role agents at once with a dispatcher, SwarmChat and Telegram |
 | [Git and CI](docs/git-and-ci.md) | Branching modes, the CI workflow, branch protection, conflicts |
 | [Obsidian](docs/obsidian.md) | Plugins, dashboards, Templater, the Obsidian CLI |
 | [Troubleshooting](docs/troubleshooting.md) | Common errors and what to do |

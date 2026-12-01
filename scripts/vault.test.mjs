@@ -149,6 +149,15 @@ test('guard lets code-repo sessions write outside the vault only with allowOutsi
   assert.equal(v.guard(path.join(v.root, '05-Go-To-Market/x.md'), 'eng-frontend', { allowOutside: true }).allow, false);
 });
 
+test('dispatcher may update work items and handoffs but not decisions', () => {
+  const v = new Vault(tmpVault());
+  const at = (rel) => v.guard(path.join(v.root, rel), 'dispatcher').allow;
+  assert.equal(at('07-Planning/Work-Items/WI-0001 x.md'), true);
+  assert.equal(at('08-Agents/Handoffs/x.md'), true);
+  assert.equal(at('02-Engineering/ADRs/x.md'), false);
+  assert.equal(at('07-Planning/Plans/x.md'), false);
+});
+
 test('orient lists human decisions separately and gates review by type', () => {
   const root = tmpVault();
   const base = { created: '2026-11-01', updated: '2026-11-01', reviewed: false, reviewed_by: '""', tags: '[]', related: '[]' };
