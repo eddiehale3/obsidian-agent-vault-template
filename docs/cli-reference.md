@@ -7,7 +7,7 @@ node scripts/vault.mjs orient [--brief]
 node scripts/vault.mjs new <type> "<title>" [--author A] [--status S] [--set key=value]... [--subdir D] [--dry-run]
 node scripts/vault.mjs next-id <type>
 node scripts/vault.mjs lint [paths...] [--changed] [--strict]
-node scripts/vault.mjs guard          # Claude Code PreToolUse hook (JSON on stdin)
+node scripts/vault.mjs guard [--allow-outside]   # Claude Code PreToolUse hook (JSON on stdin)
 node scripts/vault.mjs lint --hook    # Claude Code PostToolUse hook (JSON on stdin)
 ```
 
@@ -22,7 +22,7 @@ node scripts/vault.mjs lint --hook    # Claude Code PostToolUse hook (JSON on st
 
 ## `orient`
 
-Prints a briefing: vault name, role, note counts by type, then work items **in progress**, **blocked** and **ready to claim**, **open incidents**, **open handoffs**, **agent notes awaiting human review**, the inbox count, and the most recently modified notes.
+Prints a briefing: vault name, role, note counts by type, then work items **in progress**, **blocked** and **ready to claim**, **open incidents**, **open handoffs** (those addressed to agents), **waiting on you** (handoffs with `to_role: human`, then work items assigned to `human`, sorted by how many items they block), **agent notes awaiting human review** (only the types in `reviewTypes` in the config), the inbox count, and the most recently modified notes.
 
 - `--brief`: at most 6 entries per section and no "recently modified" list. The SessionStart hook uses this.
 - Archived notes and `_System/` are excluded.
@@ -106,7 +106,7 @@ Files named `_README.md`, `README.md`, `AGENTS.md` and `CLAUDE.md` are checked f
 
 Reads a Claude Code tool call as JSON on stdin and takes the file path from `tool_input.file_path` or `tool_input.notebook_path`. It exits `2` with a reason on stderr to block the write; Claude Code shows the reason to the agent. It blocks:
 
-1. paths outside the vault;
+1. paths outside the vault, unless started with `guard --allow-outside` (for a code-repo session that loads these hooks through `--settings`; the vault's own protected and role rules still apply to vault paths);
 2. protected paths (config `protected`, minus `protectedExceptions`);
 3. an invalid `VAULT_AGENT_ROLE` value;
 4. paths outside the role's `writable` globs.

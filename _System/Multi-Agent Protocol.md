@@ -4,6 +4,7 @@ How several agents (and you) share this vault without stepping on each other. Sh
 
 ## Principles
 
+0. **Decide alone unless it is on the escalate list.** See [[Autonomy]].
 1. **Disjoint write scopes.** Each role has a vault scope (in `_System/schemas/vault.config.json`, section `roles`) mirroring its code ownership. A PreToolUse hook enforces it for Claude Code.
 2. **Single assignee per work item.** The work item note is the lock.
 3. **Append-only zones** for shared surfaces: session logs, handoffs, a work item's "Notes and log", incident timelines.
@@ -52,6 +53,8 @@ Stale claims: a work item `in-progress` with no log line for 3 days shows its id
 
 Use a `handoff` note when the next step belongs to another role or to you. Include: context, what is done (facts), what is needed and the acceptance test, where to look, traps. Set the work item to `blocked` with `blocked_by: ["[[handoff note]]"]` if it cannot proceed. The receiver sets the handoff `accepted`, then `done`.
 
+**Questions for the human** are handoffs with `to_role: human`, with options and a recommendation (see [[Autonomy]]). `orient` lists them under "Waiting on you: decisions" and keeps them out of the agents' own handoff list.
+
 ## Conflicts and collisions
 
 - **Same note, two writers (Mode A):** re-read before editing; if `updated` changed since you read it, merge manually. Prefer appending a new dated entry.
@@ -61,7 +64,7 @@ Use a `handoff` note when the next step belongs to another role or to you. Inclu
 
 ## Review queue
 
-Dashboard **Needs Review** lists agent-authored notes with `reviewed: false`. Your pass: read, correct, set `reviewed: true` + `reviewed_by: human`, and advance `status` (accept ADR with `decided`, approve plan, verify domain note with sources checked). Rejections go in the note as a dated line and `status: rejected`/`draft`.
+Dashboard **Needs Review** lists agent-authored notes with `reviewed: false`, but only for the types in `reviewTypes` in the config (decisions, specs, plans, runbooks, domain notes, charters and similar). Session logs, handoffs and work items don't wait on a human. Your pass: read, correct, set `reviewed: true` + `reviewed_by: human`, and advance `status` (accept ADR with `decided`, approve plan, verify domain note with sources checked). Rejections go in the note as a dated line and `status: rejected`/`draft`.
 
 ## Failure modes and recovery
 

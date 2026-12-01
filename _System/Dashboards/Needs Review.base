@@ -2,8 +2,22 @@ filters:
   and:
     - 'reviewed == false'
     - 'author != "human"'
-    - 'type != "session-log"'
-    - 'type != "handoff"'
+    # Only the types in vault.config.json reviewTypes; keep the two lists in step.
+    - or:
+        - 'type == "adr"'
+        - 'type == "rfc"'
+        - 'type == "decision"'
+        - 'type == "spec"'
+        - 'type == "plan"'
+        - 'type == "runbook"'
+        - 'type == "threat-model"'
+        - 'type == "domain-note"'
+        - 'type == "data-source"'
+        - 'type == "agent"'
+        - 'type == "roadmap"'
+        - 'type == "content"'
+        - 'type == "campaign"'
+        - 'type == "persona"'
     - '!file.inFolder("_System")'
     - '!file.inFolder("99-Archive")'
 properties:

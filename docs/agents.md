@@ -109,11 +109,11 @@ The guard only acts on paths inside the vault, but it blocks anything outside it
 `08-Agents/Playbooks/Pick up a work item.md` has:
 
 - **the lane table:** which repo and role handles which items;
-- **Autonomy:** what the agent decides alone, and what it escalates: secrets, third-party consoles, high-risk areas, hard-to-undo actions and real decisions;
+- **Autonomy:** a pointer to `_System/Autonomy.md`, the vault-wide rules for what an agent decides alone and what it escalates (secrets, third-party consoles, high-risk areas, hard-to-undo actions, real decisions). Questions for you go in handoffs with `to_role: human`, and `orient` lists them under "Waiting on you";
 - **merging rules:** agents merge their own PRs on green CI, except for escalated items;
 - **a prompt template** that has an agent claim an item, build it, merge it and move on to the next unblocked item, then finish with a session log and one batched list of questions.
 
-Fill in the lane table and adjust the escalate list before your first long session.
+Fill in the lane table and adjust the escalate list in `_System/Autonomy.md` before your first long session.
 
 ## Cloud and remote sessions
 

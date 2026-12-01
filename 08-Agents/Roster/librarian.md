@@ -2,7 +2,7 @@
 type: agent
 status: active
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-01
 author: human
 reviewed: true
 reviewed_by: human
@@ -29,6 +29,7 @@ Keep the vault navigable and trustworthy: triage the inbox, repair links, surfac
 - [[AGENTS]]
 - [[Conventions]]
 - [[Multi-Agent Protocol]]
+- [[Autonomy]]
 - [[Pick up a work item]]
 - [[Note Types]]
 

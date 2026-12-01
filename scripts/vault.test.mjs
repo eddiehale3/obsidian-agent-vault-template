@@ -140,6 +140,40 @@ test('guard blocks protected paths and out-of-scope writes', () => {
   assert.equal(at('99-Archive/x.md', 'Bad Role'), false);
 });
 
+test('guard lets code-repo sessions write outside the vault only with allowOutside', () => {
+  const v = new Vault(tmpVault());
+  const code = path.join(path.dirname(v.root), 'some-code-repo', 'src', 'x.ts');
+  assert.equal(v.guard(code, 'eng-frontend').allow, false);
+  assert.equal(v.guard(code, 'eng-frontend', { allowOutside: true }).allow, true);
+  assert.equal(v.guard(path.join(v.root, 'AGENTS.md'), 'eng-frontend', { allowOutside: true }).allow, false);
+  assert.equal(v.guard(path.join(v.root, '05-Go-To-Market/x.md'), 'eng-frontend', { allowOutside: true }).allow, false);
+});
+
+test('orient lists human decisions separately and gates review by type', () => {
+  const root = tmpVault();
+  const base = { created: '2026-11-01', updated: '2026-11-01', reviewed: false, reviewed_by: '""', tags: '[]', related: '[]' };
+  put(root, '08-Agents/Handoffs/2026-11-01 Pick an email provider.md', fm({ ...base, type: 'handoff', status: 'open', author: 'agent:product-pm', from_role: 'product-pm', to_role: 'human', urgency: 'high' }));
+  put(root, '08-Agents/Handoffs/2026-11-01 API change for UI.md', fm({ ...base, type: 'handoff', status: 'open', author: 'agent:eng-backend', from_role: 'eng-backend', to_role: 'eng-frontend' }));
+  put(root, '02-Engineering/ADRs/ADR-0001 Use x.md', fm({ ...adr({ author: 'agent:eng-backend' }), ...base }));
+  put(root, '07-Planning/Work-Items/WI-0001 Do x.md', fm({ ...base, type: 'work-item', status: 'backlog', author: 'agent:product-pm', priority: 'p1', assignee: 'human', area: 'backend' }));
+  put(root, '07-Planning/Work-Items/WI-0002 Needs x.md', fm({ ...base, type: 'work-item', status: 'blocked', author: 'agent:product-pm', priority: 'p1', assignee: 'unassigned', area: 'backend', blocked_by: '["[[WI-0001 Do x]]"]' }));
+  const out = new Vault(root).orient({ role: '' });
+  const block = (title) => out.split(`\n${title}`)[1].split('\n\n')[0];
+  assert.match(block('Waiting on you: decisions'), /Pick an email provider \[from product-pm, high\]/);
+  assert.match(block('Waiting on you: your work items'), /WI-0001 Do x \[p1, backlog, blocks 1\]/);
+  assert.doesNotMatch(block('Open handoffs'), /Pick an email provider/);
+  const review = block('Agent notes awaiting human review');
+  assert.match(review, /ADR-0001/);
+  assert.doesNotMatch(review, /WI-0001/);
+});
+
+test('Needs Review dashboard filters the same types as config.reviewTypes', () => {
+  const v = new Vault(REAL);
+  const base = fs.readFileSync(path.join(REAL, '_System/Dashboards/Needs Review.base'), 'utf8');
+  const inBase = [...base.matchAll(/type == "([a-z-]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(inBase, [...v.config.reviewTypes].sort());
+});
+
 test('every template matches the config (keys, status default, sections)', () => {
   const v = new Vault(REAL);
   for (const [name, t] of Object.entries(v.config.types)) {
