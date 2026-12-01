@@ -60,6 +60,16 @@
       ],
       "note": "Vault curator: triage, link repair, indexes. Still bound by protected paths."
     },
+    "dispatcher": {
+      "writable": [
+        "07-Planning/Work-Items/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ],
+      "note": "Coordinator (optional, local swarm): assigns ready work, unblocks items, relays owner decisions. Edits only status, assignee and log lines on work items."
+    },
     "eng-*": {
       "writable": [
         "02-Engineering/**",

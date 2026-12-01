@@ -2,7 +2,7 @@
 type: doc
 status: active
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-01
 author: human
 reviewed: true
 reviewed_by: human
@@ -19,6 +19,7 @@ Index of agent roles. Charters describe each role's mission, ownership and limit
 | `librarian` | knowledge | active | [[librarian]] | everything except protected paths |
 | `eng-*` (any `eng-` role) | technology | active | [[eng-core]] | `02-Engineering`, `03-Operations`, work items, plans |
 | `product-pm` | product | active | [[product-pm]] | `01-Product`, `07-Planning`, meetings |
+| `dispatcher` | operations | optional | [[dispatcher]] | work items (status, assignee, log lines only); needs the local swarm |
 | `qa` | quality | active | [[qa]] | engineering guides, `03-Operations`, work items |
 | `security-reviewer` | security | active | [[security-reviewer]] | `03-Operations/Security`, RFCs, ADRs, work items |
 | `release-deploy` | technology | active | [[release-deploy]] | `03-Operations`, engineering guides, work items |

@@ -10,7 +10,18 @@
       "Bash(git commit:*)",
       "Bash(git pull --rebase:*)",
       "Bash(git switch:*)",
-      "Bash(git branch:*)"
+      "Bash(git branch:*)",
+      "Bash(git push origin agent/:*)",
+      "Bash(git push -u origin agent/:*)",
+      "Bash(git fetch:*)",
+      "Bash(git worktree list:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(swarmchat:*)"
     ],
     "deny": [
       "Bash(git push --force:*)",
@@ -21,7 +32,12 @@
       "Read(./.env)",
       "Read(./.env.*)",
       "Edit(./.claude/settings.json)",
-      "Edit(./.claude/settings.local.json)"
+      "Edit(./.claude/settings.local.json)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(gh pr merge --admin:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git tag:*)"
     ]
   },
   "hooks": {

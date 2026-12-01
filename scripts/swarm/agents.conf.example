@@ -1,0 +1,10 @@
+# Copied to ~/.vault-swarm/agents.conf by setup.sh on first run. Edit that copy.
+# role (charter in 08-Agents/Roster) | where it starts (vault, or a REPO_<key> from swarm.env) | model
+dispatcher|vault|sonnet
+eng-backend|backend|sonnet
+eng-frontend|frontend|sonnet
+product-pm|vault|sonnet
+# eng-architect|vault|opus
+# security-reviewer|backend|opus
+# qa|backend|sonnet
+# librarian|vault|sonnet
