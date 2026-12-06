@@ -6,6 +6,7 @@ One file, no dependencies, Node 20+. Run it from anywhere; it always works on th
 node scripts/vault.mjs orient [--brief]
 node scripts/vault.mjs new <type> "<title>" [--author A] [--status S] [--set key=value]... [--subdir D] [--dry-run]
 node scripts/vault.mjs next-id <type>
+node scripts/vault.mjs budget [--json]   # proposal budget; exit 3 when full
 node scripts/vault.mjs lint [paths...] [--changed] [--strict]
 node scripts/vault.mjs guard [--allow-outside]   # Claude Code PreToolUse hook (JSON on stdin)
 node scripts/vault.mjs lint --hook    # Claude Code PostToolUse hook (JSON on stdin)
@@ -58,6 +59,10 @@ Filename tokens used by the config: `{id}`, `{title}`, `{date}` (today), `{role}
 | `daily` | `09-Journal/Daily/2026/2026-11-28.md` |
 | `weekly` | `09-Journal/Weekly/2026-W48.md` |
 | `doc` | `00-Inbox/<title>.md` (`doc` is allowed anywhere; move it where it belongs) |
+
+## `budget [--json]`
+
+Prints the proposal budget from `proposals.dailyCap` in the config: proposals waiting on the owner (open or accepted handoffs with `to_role: human` and `kind: proposal`, excluding `urgency: high`), proposals created today, and whether the budget is open or full. Exit code 3 when full, so scheduled jobs can stop early. `new handoff` with `kind=proposal`, `to_role=human` refuses when the budget is full unless `urgency=high`. `orient` shows the same line.
 
 ## `next-id <type>`
 

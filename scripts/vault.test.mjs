@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Vault, parseFrontmatter, splitFrontmatter, globToRegExp, isoWeek } from './vault.mjs';
+import { Vault, parseFrontmatter, splitFrontmatter, globToRegExp, isoWeek, isoDate } from './vault.mjs';
 
 const REAL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -168,7 +168,7 @@ test('orient lists human decisions separately and gates review by type', () => {
   put(root, '07-Planning/Work-Items/WI-0002 Needs x.md', fm({ ...base, type: 'work-item', status: 'blocked', author: 'agent:product-pm', priority: 'p1', assignee: 'unassigned', area: 'backend', blocked_by: '["[[WI-0001 Do x]]"]' }));
   const out = new Vault(root).orient({ role: '' });
   const block = (title) => out.split(`\n${title}`)[1].split('\n\n')[0];
-  assert.match(block('Waiting on you: decisions'), /Pick an email provider \[from product-pm, high\]/);
+  assert.match(block('Waiting on you: decisions'), /Pick an email provider \[question, from product-pm, high\]/);
   assert.match(block('Waiting on you: your work items'), /WI-0001 Do x \[p1, backlog, blocks 1\]/);
   assert.doesNotMatch(block('Open handoffs'), /Pick an email provider/);
   const review = block('Agent notes awaiting human review');
@@ -181,6 +181,48 @@ test('Needs Review dashboard filters the same types as config.reviewTypes', () =
   const base = fs.readFileSync(path.join(REAL, '_System/Dashboards/Needs Review.base'), 'utf8');
   const inBase = [...base.matchAll(/type == "([a-z-]+)"/g)].map((m) => m[1]).sort();
   assert.deepEqual(inBase, [...v.config.reviewTypes].sort());
+});
+
+const proposal = (extra = {}) => ({ type: 'handoff', status: 'open', created: isoDate(), updated: isoDate(), author: 'agent:product-pm', reviewed: false, reviewed_by: '""', tags: '[]', related: '[]', from_role: 'product-pm', to_role: 'human', kind: 'proposal', urgency: 'normal', ...extra });
+
+test('proposal budget caps new and pending proposals; urgent ones and questions are outside it', () => {
+  const root = tmpVault();
+  const cap = new Vault(root).config.proposals.dailyCap;
+  assert.ok(cap >= 1);
+  assert.equal(new Vault(root).proposalBudget().full, false);
+  for (let i = 0; i < cap; i++) put(root, `08-Agents/Handoffs/${isoDate()} Proposal ${i}.md`, fm(proposal()));
+  const v = new Vault(root);
+  const b = v.proposalBudget();
+  assert.deepEqual([b.pending, b.createdToday, b.full], [cap, cap, true]);
+  assert.throws(() => v.newNote('handoff', 'One more', { role: 'product-pm', set: { kind: 'proposal', to_role: 'human' }, dryRun: true }), /proposal budget full/);
+  assert.doesNotThrow(() => v.newNote('handoff', 'Urgent one', { role: 'product-pm', set: { kind: 'proposal', to_role: 'human', urgency: 'high' }, dryRun: true }));
+  assert.doesNotThrow(() => v.newNote('handoff', 'Blocking question', { role: 'eng-backend', set: { kind: 'question', to_role: 'human' }, dryRun: true }));
+  assert.doesNotThrow(() => v.newNote('handoff', 'For an agent', { role: 'product-pm', set: { kind: 'proposal', to_role: 'eng-backend' }, dryRun: true }));
+  assert.match(v.orient({ role: '' }), new RegExp(`proposal budget: pending ${cap}/${cap}, new today ${cap}/${cap} -> FULL`));
+});
+
+test('answered proposals from earlier days stop counting; unanswered ones keep counting', () => {
+  const root = tmpVault();
+  const cap = new Vault(root).config.proposals.dailyCap;
+  for (let i = 0; i < cap; i++) put(root, `08-Agents/Handoffs/2020-01-01 Old ${i}.md`, fm(proposal({ created: '2020-01-01', status: 'done' })));
+  assert.equal(new Vault(root).proposalBudget().full, false);
+  for (let i = 0; i < cap; i++) put(root, `08-Agents/Handoffs/2020-01-02 Waiting ${i}.md`, fm(proposal({ created: '2020-01-02' })));
+  const b = new Vault(root).proposalBudget();
+  assert.deepEqual([b.pending, b.createdToday, b.full], [cap, 0, true]);
+});
+
+test('researcher and reviewer roles can only write notes in their lanes', () => {
+  const v = new Vault(tmpVault());
+  const at = (role, rel) => v.guard(path.join(v.root, rel), role).allow;
+  assert.equal(at('researcher', '01-Product/Research/R.md'), true);
+  assert.equal(at('researcher', '00-Inbox/x.md'), true);
+  assert.equal(at('researcher', '02-Engineering/ADRs/x.md'), false);
+  assert.equal(at('researcher', '07-Planning/Work-Items/WI-0001 x.md'), false);
+  assert.equal(at('researcher', '01-Product/Specs/x.md'), false);
+  assert.equal(at('researcher', '_System/Research Scope.md'), false);
+  assert.equal(at('reviewer', '08-Agents/Handoffs/x.md'), true);
+  assert.equal(at('reviewer', '01-Product/Research/R.md'), false);
+  assert.equal(at('reviewer', '07-Planning/Work-Items/WI-0001 x.md'), false);
 });
 
 test('every template matches the config (keys, status default, sections)', () => {

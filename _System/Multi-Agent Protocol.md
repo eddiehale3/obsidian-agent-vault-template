@@ -34,6 +34,8 @@ Defined in the roster (`08-Agents/Roster/`) and enforced from the config:
 | `qa`, `release-deploy` | `03-Operations` and engineering guides, work items |
 | `product-pm` | `01-Product`, `07-Planning`, meetings |
 | `dispatcher` (optional) | work items (status, assignee, log lines), handoffs |
+| `researcher` (scheduled) | research notes, draft domain notes, handoffs |
+| `reviewer` (scheduled) | handoffs, session logs |
 | `librarian` | everywhere except protected paths |
 | anything else | logs, handoffs, learnings, inbox only |
 

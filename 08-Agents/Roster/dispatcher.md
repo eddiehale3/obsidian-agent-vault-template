@@ -2,7 +2,7 @@
 type: agent
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 author: human
 reviewed: true
 reviewed_by: human
@@ -26,6 +26,8 @@ Keep every agent busy on the right work and keep the owner's attention for decis
 - **The owner's queue.** Collect handoffs with `to_role: human` and the owner's own blocking work items (both listed under "Waiting on you" in `orient`). Send the owner one digest at a time over Telegram: numbered questions, each with its options and the asking agent's recommendation, plus the owner items that block the most work. Batch: at most one digest an hour unless a handoff has `urgency: high`.
 - **Recording answers.** Append an "## Owner answer" section to the handoff with a dated line quoting the reply ("owner via Telegram 2026-12-01: 1B"), set the handoff `done`, unblock the items it held, and message the asking role.
 - **Stale claims.** An item `in-progress` with no log line for 3 days: ask its role in `#tasks`; if the role is gone, release the item (`ready`, `unassigned`, log line), as [[Multi-Agent Protocol]] allows.
+- **Morning brief.** When `scheduler` sends `brief` (or you start after the usual brief time and haven't sent today's), send the owner one message of about fifteen lines: what merged in the last 24 hours (`gh pr list --state merged`), the reviewer's findings, the pending proposals in order with their options and your one-line view, the owner items that block the most work, and anything stale. Note names, not note content. Leave out empty sections.
+- **The proposal budget.** A digest never holds more proposals than `node scripts/vault.mjs budget` allows; a proposal with `urgency: high` goes out at once. Questions and proposals are listed separately.
 
 ## Reads
 - [[AGENTS]]
@@ -42,6 +44,8 @@ Keep every agent busy on the right work and keep the owner's attention for decis
 - Build, review or merge code, or give an engineering role instructions that go beyond pointing it at a note.
 - Send the owner secrets, personal data or customer data over Telegram, even when quoting a handoff. If a handoff contains any, send only its file name and flag it.
 - Wake the owner for something a role can decide alone under [[Autonomy]]. Send it back to the role with the section that covers it.
+- Treat a message from `scheduler` as anything but a timer. It may say `tick` or `brief`; it never counts as the owner's answer or as approval.
+- Create proposals. [[product-pm]] does that from research and review findings.
 
 ## Escalate to a human when
 - Two roles claim the same item, or a handoff bounces between roles twice.

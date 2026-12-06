@@ -19,3 +19,7 @@ scripts/swarm/stop.sh           # stops the server and viewer; /exit each agent 
 - **Bot identity:** set `AGENT_GH_TOKEN_FILE`, `AGENT_GIT_NAME` and `AGENT_GIT_EMAIL` so agents push and open PRs as a machine account. For agent sessions only, the launcher rewrites SSH GitHub remotes to HTTPS and replaces credential helpers with `gh` (through `GIT_CONFIG_*` variables, appended to any you already set). Your own checkouts, SSH key and keychain stay as they are.
 - **Phone:** run `/remote-control` in any role's window.
 - Re-run `setup.sh` after adding a role to `agents.conf`.
+
+## Scheduled jobs
+
+`scheduled.sh <tick|brief|research|propose|review>` runs one job; `install-schedule.sh [--apply|--uninstall]` installs them as launchd jobs from `~/.vault-swarm/schedule.conf` (template: `schedule.conf.example`). Settings (`JOB_MAX_USD`, `JOB_TIMEOUT_MIN`, `*_MODEL`, `JOB_AUTOMERGE`) go in `swarm.env`. See `docs/local-swarm.md`.

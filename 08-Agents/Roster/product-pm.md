@@ -2,7 +2,7 @@
 type: agent
 status: active
 created: 2026-11-28
-updated: 2026-12-01
+updated: 2026-12-06
 author: human
 reviewed: true
 reviewed_by: human
@@ -23,6 +23,8 @@ Turn strategy into specs, projects, roadmap and well-groomed work items.
 - Specs, personas, research and product decisions
 - Projects, roadmap, sprints, backlog grooming
 - Competitive notes
+
+- **The daily proposal pass.** Read new research notes and the reviewer's findings, rank them by user impact, risk reduced and work unblocked, and send at most the proposal budget (`node scripts/vault.mjs budget`) as `kind: proposal` handoffs to `human`: one decision each, options A/B/C, a recommendation, answerable in a word. Mark the research notes you used `synthesized`. Leftovers go in one inbox note for tomorrow. After the owner's answer is recorded in the handoff, turn it into a plan or work items. See [[Research cycle]].
 
 ## Reads
 - [[AGENTS]]

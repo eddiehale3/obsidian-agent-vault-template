@@ -23,8 +23,8 @@ if ! server_up; then
 fi
 trap '[ "$started" = 1 ] && kill "$pid" 2>/dev/null || true' EXIT
 
-# 1. SwarmChat account per role, plus one for you ($OWNER_ID).
-{ agents | cut -d'|' -f1; echo "$OWNER_ID"; } | while read -r id; do
+# 1. SwarmChat account per role, plus one for you ($OWNER_ID) and one for the scheduler (timers only).
+{ agents | cut -d'|' -f1; echo "$OWNER_ID"; echo scheduler; } | while read -r id; do
   if [ -s "$TOKENS/$id.json" ]; then echo "• account $id: exists"; continue; fi
   swarmchat --json admin --data "$DATA" add "$id" --name "$id" > "$TOKENS/$id.json"; chmod 600 "$TOKENS/$id.json"
   [ -n "$(token_of "$id")" ] || { echo "No token for $id:"; cat "$TOKENS/$id.json"; exit 1; }
@@ -37,20 +37,12 @@ for ch in $CHANNELS; do
   SWARMCHAT_SERVER="$SWARMCHAT_SERVER" SWARMCHAT_TOKEN="$(token_of "$first")" swarmchat channel create "$ch" --public >/dev/null 2>&1 \
     && echo "• #$ch: created" || echo "• #$ch: exists"
 done
-{ agents | cut -d'|' -f1; echo "$OWNER_ID"; } | while read -r id; do
+{ agents | cut -d'|' -f1; echo "$OWNER_ID"; echo scheduler; } | while read -r id; do
   for ch in $CHANNELS; do SWARMCHAT_SERVER="$SWARMCHAT_SERVER" SWARMCHAT_TOKEN="$(token_of "$id")" swarmchat channel join "$ch" >/dev/null 2>&1 || true; done
 done
 
 # 3. Worktrees: each agent gets its own vault and its own code repo, detached at origin's default branch.
 #    Agents create agent/<role>/<topic> branches inside them, one per item.
-add_wt() {  # repo-path dest
-  local repo="$1" dest="$2"
-  if [ -d "$dest" ]; then echo "• worktree $dest: exists"; return; fi
-  git -C "$repo" fetch -q origin
-  local base; base="$(git -C "$repo" symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/main)"
-  git -C "$repo" worktree add -q --detach "$dest" "$base"
-  echo "• worktree $dest (from $base)"
-}
 agents | while IFS='|' read -r role repo _; do
   add_wt "$VAULT_DIR" "$WT/$role/$VAULT_NAME"
   if [ "$repo" != vault ]; then
