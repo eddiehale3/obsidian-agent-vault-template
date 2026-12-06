@@ -8,7 +8,7 @@
 # Headless jobs run `claude -p` in the role's own worktree with a spend cap and a timeout, then this
 # script (not the agent) lints, commits, pushes and opens a PR for the notes, and turns on auto-merge.
 # Settings, with defaults, in swarm.env: JOB_MAX_USD=3 JOB_TIMEOUT_MIN=30 RESEARCH_MODEL=sonnet
-# PROPOSE_MODEL=sonnet REVIEW_MODEL=opus JOB_AUTOMERGE=1
+# PROPOSE_MODEL=opus REVIEW_MODEL=opus JOB_AUTOMERGE=1
 source "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 job="${1:?usage: scheduled.sh <tick|brief|research|propose|review>}"
 LOGS="$SWARM_HOME/logs"; mkdir -p "$LOGS"; chmod 700 "$LOGS"
@@ -100,7 +100,7 @@ case "$job" in
     agent_env product-pm
     dest="$(prepare_wt product-pm)"
     budget_open "$dest" >/dev/null || { echo "Proposal budget is full: no new proposals today."; exit 0; }
-    claude_run product-pm "$dest" "${PROPOSE_MODEL:-sonnet}" "Do the daily proposal pass from your charter and 08-Agents/Playbooks/Research cycle.md. Run 'node scripts/vault.mjs budget' and 'node scripts/vault.mjs orient'. Read the research notes created or updated since yesterday that are not yet synthesized, and the reviewer's open handoffs. Rank the candidates by user impact, risk reduced and work unblocked. Create at most as many proposals as the budget allows: 'node scripts/vault.mjs new handoff \"<the decision, one line>\" --set kind=proposal --set to_role=human'. Each is one decision with two or three options, your recommendation, what happens on each answer, and links to the research notes; the owner must be able to answer in one word. Set the research notes you used to status synthesized and link the proposal from their related list. Put every candidate you did not send in one note, 00-Inbox/Candidates $today.md, ranked, for tomorrow. Do not create work items, plans or specs: those follow the owner's answer. If nothing deserves the owner's attention, create nothing. Finish with 'node scripts/vault.mjs lint --changed'." \
+    claude_run product-pm "$dest" "${PROPOSE_MODEL:-opus}" "Do the daily proposal pass from your charter and 08-Agents/Playbooks/Research cycle.md. Run 'node scripts/vault.mjs budget' and 'node scripts/vault.mjs orient'. Read the research notes created or updated since yesterday that are not yet synthesized, and the reviewer's open handoffs. Rank the candidates by user impact, risk reduced and work unblocked. Create at most as many proposals as the budget allows: 'node scripts/vault.mjs new handoff \"<the decision, one line>\" --set kind=proposal --set to_role=human'. Each is one decision with two or three options, your recommendation, what happens on each answer, and links to the research notes; the owner must be able to answer in one word. Set the research notes you used to status synthesized and link the proposal from their related list. Put every candidate you did not send in one note, 00-Inbox/Candidates $today.md, ranked, for tomorrow. Do not create work items, plans or specs: those follow the owner's answer. If nothing deserves the owner's attention, create nothing. Finish with 'node scripts/vault.mjs lint --changed'." \
       "Read Grep Glob Write Edit Bash(node scripts/vault.mjs:*)" || echo "claude exited non-zero"
     publish product-pm "$dest" "daily proposals" ;;
 
