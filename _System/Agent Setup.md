@@ -78,6 +78,10 @@ Good candidates: weekly review (skill `vault-weekly-review`, Fridays), inbox tri
 - `orient --brief` (SessionStart) is deliberately small. Agents should `Grep` by `type:` instead of reading folders wholesale.
 - Delegate bulk triage or review to the subagents in `.claude/agents/` so the main context stays focused.
 
-## 8. Onboarding a new agent role
+## 8. Several agents at once (local swarm)
+
+Optional: `scripts/swarm/` starts a Terminal window per role, each with its own worktrees, plus a `dispatcher` that hands out work and batches your questions. Guide: [docs/local-swarm.md](../docs/local-swarm.md). Rules: [[Autonomy]].
+
+## 9. Onboarding a new agent role
 
 See "Adding a role" in [[Multi-Agent Protocol]].
