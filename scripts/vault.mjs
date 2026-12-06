@@ -3,6 +3,7 @@
 //   node scripts/vault.mjs orient [--brief]
 //   node scripts/vault.mjs new <type> "<title>" [--author A] [--status S] [--set k=v]... [--dry-run]
 //   node scripts/vault.mjs next-id <type>
+//   node scripts/vault.mjs budget [--json]   (proposal budget; exit 3 when full)
 //   node scripts/vault.mjs lint [paths...] [--all|--changed] [--strict]
 //   node scripts/vault.mjs guard        (Claude Code PreToolUse hook; reads JSON on stdin)
 //   node scripts/vault.mjs lint --hook  (Claude Code PostToolUse hook; reads JSON on stdin)
@@ -306,6 +307,19 @@ export class Vault {
     return { allow: true };
   }
 
+  // ───────── proposals ─────────
+  // A proposal is a handoff to the human with `kind: proposal`: one decision, options, a recommendation.
+  // The cap protects the owner's attention: at most `proposals.dailyCap` new proposals a day and as many unanswered.
+  // `urgency: high` proposals are outside the cap.
+  proposalBudget(now = new Date()) {
+    const cap = this.config.proposals?.dailyCap ?? null;
+    const today = isoDate(now);
+    const props = [...this.notes.values()].filter((n) => n.fm && n.fm.type === 'handoff' && String(n.fm.to_role || '').trim() === 'human' && n.fm.kind === 'proposal' && n.fm.urgency !== 'high');
+    const pending = props.filter((n) => ['open', 'accepted'].includes(n.fm.status)).length;
+    const createdToday = props.filter((n) => String(n.fm.created) === today).length;
+    return { cap, pending, createdToday, full: cap !== null && (pending >= cap || createdToday >= cap) };
+  }
+
   // ───────── new ─────────
   newNote(type, title, opts = {}) {
     const t = this.config.types[type];
@@ -332,6 +346,10 @@ export class Vault {
     if (type === 'weekly') sets.week = isoWeek(now);
     if (type === 'daily' || type === 'meeting') { if (type === 'meeting') sets.date = isoDate(now); }
     for (const [k, v] of Object.entries(opts.set || {})) sets[k] = v;
+    if (type === 'handoff' && sets.kind === 'proposal' && String(sets.to_role || '').trim() === 'human' && sets.urgency !== 'high') {
+      const b = this.proposalBudget(now);
+      if (b.full) throw new Error(`proposal budget full (pending ${b.pending}/${b.cap}, created today ${b.createdToday}/${b.cap}). Hold this finding for the next day, fold it into a pending proposal, or set urgency=high if it truly cannot wait.`);
+    }
     for (const [k, v] of Object.entries(sets)) text = this.setFm(text, k, v);
 
     const tokens = { id, title: cleanTitle, date: isoDate(now), role: role || 'human', isoweek: isoWeek(now), yyyy: String(now.getFullYear()), 'yyyy-mm': `${now.getFullYear()}-${pad(now.getMonth() + 1)}` };
@@ -392,7 +410,9 @@ export class Vault {
       .map((n) => ({ ...n, blocks: blocks(n) }))
       .sort((a, b) => b.blocks - a.blocks || String(a.fm.priority).localeCompare(String(b.fm.priority)));
     if (decisions.length || humanOpen.length || !role) {
-      section('Waiting on you: decisions', decisions, (n) => `${nm(n)} [from ${n.fm.from_role}, ${n.fm.urgency || 'normal'}]`);
+      section('Waiting on you: decisions', decisions, (n) => `${nm(n)} [${n.fm.kind === 'proposal' ? 'proposal' : 'question'}, from ${n.fm.from_role}, ${n.fm.urgency || 'normal'}]`);
+      const pb = this.proposalBudget();
+      if (pb.cap !== null) out.push(`  proposal budget: pending ${pb.pending}/${pb.cap}, new today ${pb.createdToday}/${pb.cap} -> ${pb.full ? 'FULL (no new proposals unless urgency=high)' : 'open'}`);
       section('Waiting on you: your work items', humanOpen, (n) => `${nm(n)} [${n.fm.priority}, ${n.fm.status}${n.blocks ? `, blocks ${n.blocks}` : ''}]`);
     }
     // Review gates only the types listed in config.reviewTypes (decisions, specs, plans, safety notes, charters); logs and work items don't wait on a human.
@@ -446,6 +466,11 @@ export function main(argv = process.argv.slice(2)) {
   const v = new Vault();
   switch (cmd) {
     case 'orient': console.log(v.orient({ brief: !!args.brief })); return 0;
+    case 'budget': {
+      const b = v.proposalBudget();
+      if (args.json) console.log(JSON.stringify(b)); else console.log(b.cap === null ? 'proposals: no cap configured' : `proposals: pending ${b.pending}/${b.cap}, new today ${b.createdToday}/${b.cap} -> ${b.full ? 'FULL' : 'open'}`);
+      return b.full ? 3 : 0;
+    }
     case 'next-id': { const id = v.nextId(args._[0]); console.log(id ?? '(this type has no ID prefix)'); return 0; }
     case 'new': {
       const [type, ...titleParts] = args._;
@@ -493,7 +518,7 @@ export function main(argv = process.argv.slice(2)) {
       return errors || (args.strict && warns) ? 1 : 0;
     }
     default:
-      console.log('usage: node scripts/vault.mjs <orient|new|next-id|lint|guard> [...]\n  orient [--brief]\n  new <type> "<title>" [--author A] [--status S] [--set k=v]... [--subdir D] [--dry-run]\n  next-id <type>\n  lint [paths...] [--changed] [--strict]\n  guard [--allow-outside]   (PreToolUse hook; reads the tool call on stdin)');
+      console.log('usage: node scripts/vault.mjs <orient|new|next-id|budget|lint|guard> [...]\n  orient [--brief]\n  new <type> "<title>" [--author A] [--status S] [--set k=v]... [--subdir D] [--dry-run]\n  next-id <type>\n  budget [--json]   (proposal budget; exit 3 when full)\n  lint [paths...] [--changed] [--strict]\n  guard [--allow-outside]   (PreToolUse hook; reads the tool call on stdin)');
       return cmd ? 1 : 0;
   }
 }

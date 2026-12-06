@@ -4,29 +4,10 @@ source "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 role="${1:?usage: run-agent.sh <role>}"
 line="$(agent_line "$role")"; IFS='|' read -r _ repo model <<<"$line"
 
-export VAULT_AGENT_ROLE="$role" SWARMCHAT_SERVER
+export SWARMCHAT_SERVER
 export SWARMCHAT_TOKEN="$(token_of "$role")"
 [ -n "$SWARMCHAT_TOKEN" ] || { echo "No SwarmChat token for $role. Run setup.sh."; exit 1; }
-if [ -n "${AGENT_GH_TOKEN_FILE:-}" ]; then
-  [ -r "$AGENT_GH_TOKEN_FILE" ] || { echo "Can't read AGENT_GH_TOKEN_FILE: $AGENT_GH_TOKEN_FILE"; exit 1; }
-  export GH_TOKEN="$(cat "$AGENT_GH_TOKEN_FILE")"
-  # Make every git operation in this session go out as the bot, whatever the repo's remote says:
-  # rewrite SSH GitHub remotes to HTTPS (so your SSH key isn't used), drop any stored credential helpers
-  # (so your keychain login isn't used), and let gh answer with GH_TOKEN. Applies to this process only;
-  # your own checkouts and global git config don't change.
-  add_git_config() {  # appends to any GIT_CONFIG_* already in the environment instead of replacing them
-    local n="${GIT_CONFIG_COUNT:-0}"
-    export "GIT_CONFIG_KEY_$n=$1" "GIT_CONFIG_VALUE_$n=$2" GIT_CONFIG_COUNT=$((n + 1))
-  }
-  add_git_config 'url.https://github.com/.insteadOf' 'git@github.com:'
-  add_git_config 'url.https://github.com/.insteadOf' 'ssh://git@github.com/'
-  add_git_config 'credential.helper' ''
-  add_git_config 'credential.helper' '!gh auth git-credential'
-  export GIT_TERMINAL_PROMPT=0   # fail instead of prompting if the token is wrong
-fi
-# Commits carry the role, e.g. "my-bot (eng-frontend)", so you can tell agents apart with one account.
-if [ -n "${AGENT_GIT_NAME:-}" ]; then export GIT_AUTHOR_NAME="$AGENT_GIT_NAME ($role)" GIT_COMMITTER_NAME="$AGENT_GIT_NAME ($role)"; fi
-if [ -n "${AGENT_GIT_EMAIL:-}" ]; then export GIT_AUTHOR_EMAIL="$AGENT_GIT_EMAIL" GIT_COMMITTER_EMAIL="$AGENT_GIT_EMAIL"; fi
+agent_env "$role"
 
 vault="$WT/$role/$VAULT_NAME"
 args=(--model "$model")

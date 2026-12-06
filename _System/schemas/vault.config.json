@@ -28,6 +28,7 @@
     "_System"
   ],
   "archiveFolder": "99-Archive",
+  "proposals": { "dailyCap": 3 },
   "reviewTypes": ["adr", "rfc", "decision", "spec", "plan", "runbook", "threat-model", "domain-note", "data-source", "agent", "roadmap", "content", "campaign", "persona"],
   "skipFiles": [
     "_README.md",
@@ -59,6 +60,26 @@
         "**"
       ],
       "note": "Vault curator: triage, link repair, indexes. Still bound by protected paths."
+    },
+    "researcher": {
+      "writable": [
+        "01-Product/Research/**",
+        "04-Domain/**",
+        "00-Inbox/**",
+        "08-Agents/Handoffs/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Learnings/**"
+      ],
+      "note": "Scheduled research within _System/Research Scope.md. Writes findings (research notes) and draft domain notes; never specs, plans, work items or code."
+    },
+    "reviewer": {
+      "writable": [
+        "08-Agents/Handoffs/**",
+        "08-Agents/Session-Logs/**",
+        "08-Agents/Learnings/**",
+        "00-Inbox/**"
+      ],
+      "note": "Nightly independent review of merged work. Writes findings as handoffs and a session log; edits nothing it reviews."
     },
     "dispatcher": {
       "writable": [
@@ -1041,7 +1062,8 @@
         "from_role",
         "to_role",
         "work_item",
-        "urgency"
+        "urgency",
+        "kind"
       ],
       "sections": [
         "Context",

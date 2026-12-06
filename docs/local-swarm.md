@@ -73,6 +73,27 @@ scripts/swarm/stop.sh                          # stops the server and viewer
 - [ ] Ask an engineer to edit `AGENTS.md`; the guard hook should block it.
 - [ ] Have the bot open one PR that touches only docs (merges on green) and one that touches a code-owner path (waits for you).
 
+## Scheduled research, proposals and review (optional)
+
+Timers that run the research loop while you are away. Needs the swarm set up first (the `scheduler` account is created by `setup.sh`; re-run it if you set up before this existed).
+
+| Job | Default time | What it does |
+|---|---|---|
+| `research` | 05:30 weekdays | `researcher` works the `needs-research` queue and the watch list inside `_System/Research Scope.md`; notes only |
+| `propose` | 06:15 weekdays | `product-pm` turns new findings into at most `proposals.dailyCap` proposals (default 3) |
+| `brief` | 07:30 daily | `scheduler` pings the dispatcher, which sends you the morning brief |
+| `review` | 22:30 daily | `reviewer` checks the day's merged PRs and files findings as questions |
+| `tick` | off | optional periodic nudge to the dispatcher |
+
+Before the first run:
+
+1. Fill in `_System/Research Scope.md` and remove every `TODO(setup)`. The research job refuses to run while any remain.
+2. Turn on "Allow auto-merge" in each repo's settings. Without it the PRs open and wait for you.
+3. `scripts/swarm/install-schedule.sh` shows what would be installed; add `--apply` to install, `--uninstall` to remove. Edit `~/.vault-swarm/schedule.conf` to change times.
+4. Try one by hand first: `scripts/swarm/scheduled.sh research`. Logs are in `~/.vault-swarm/logs/`.
+
+How it stays safe: headless runs get a tool allow-list (no commit, push or merge), a spend cap (`JOB_MAX_USD`), a timeout and no saved session. The script, not the agent, lints, refuses protected paths, pushes a branch and opens the PR. The proposal cap is enforced in `vault.mjs`, not just in the charters. Jobs run only while your Mac is awake; launchd runs a missed daily job once after wake. Untested on macOS at the time of writing: check the first runs' logs.
+
 ## Troubleshooting
 
 | Symptom | Fix |

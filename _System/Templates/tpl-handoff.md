@@ -12,6 +12,7 @@ from_role: ""
 to_role: ""
 work_item: ""
 urgency: normal
+kind: question
 ---
 
 ## Context

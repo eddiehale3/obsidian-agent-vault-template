@@ -1,0 +1,9 @@
+# Copied to ~/.vault-swarm/schedule.conf by install-schedule.sh. Edit that copy, then re-run install-schedule.sh --apply.
+# job | when | days (0=Sun .. 6=Sat, comma list, or * for every day)
+# when is HH:MM (24h, your Mac's local time) or every:N (minutes)
+# Order matters: research, then propose, then the brief that reports on them.
+review|22:30|*
+research|05:30|1,2,3,4,5
+propose|06:15|1,2,3,4,5
+brief|07:30|*
+# tick|every:30|*
