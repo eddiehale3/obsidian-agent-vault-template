@@ -1,0 +1,17 @@
+# Code owners: sensitive paths need the owner's review once the ruleset enables 'Require review from Code Owners'.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+/.github/ @eddiehale3
+/.claude/ @eddiehale3
+/.obsidian/ @eddiehale3
+/scripts/ @eddiehale3
+/_System/ @eddiehale3
+/docs/ @eddiehale3
+/AGENTS.md @eddiehale3
+/CLAUDE.md @eddiehale3
+/README.md @eddiehale3
+/01-Product/Vision/ @eddiehale3
+/06-Business/Legal/ @eddiehale3
+/06-Business/Finance/ @eddiehale3
+/06-Business/People/ @eddiehale3
+/package.json @eddiehale3
