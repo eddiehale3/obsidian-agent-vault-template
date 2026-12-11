@@ -27,9 +27,19 @@ add_wt() {  # repo-path dest
 # Who a role is on GitHub and in git. Used by run-agent.sh (windows) and scheduled.sh (headless jobs).
 agent_env() {  # role
   export VAULT_AGENT_ROLE="$1"
-  if [ -n "${AGENT_GH_TOKEN_FILE:-}" ]; then
-    [ -r "$AGENT_GH_TOKEN_FILE" ] || { echo "Can't read AGENT_GH_TOKEN_FILE: $AGENT_GH_TOKEN_FILE"; exit 1; }
-    export GH_TOKEN="$(cat "$AGENT_GH_TOKEN_FILE")"
+  if [ -n "${AGENT_GH_APP_ID:-}" ] || [ -n "${AGENT_GH_TOKEN_FILE:-}" ]; then
+    if [ -n "${AGENT_GH_APP_ID:-}" ]; then
+      # GitHub App: tokens last an hour, so gh and git ask gh-app-token.sh for a fresh one on every call.
+      [ -r "${AGENT_GH_APP_KEY_FILE:-}" ] || { echo "Can't read AGENT_GH_APP_KEY_FILE: ${AGENT_GH_APP_KEY_FILE:-unset}"; exit 1; }
+      [ -n "${AGENT_GH_APP_INSTALLATION_ID:-}" ] || { echo "Set AGENT_GH_APP_INSTALLATION_ID in swarm.env"; exit 1; }
+      unset GH_TOKEN
+      export PATH="$SWARM_DIR/shim:$PATH"
+      GH_CRED_HELPER="!$SWARM_DIR/gh-app-token.sh credential"
+    else
+      [ -r "$AGENT_GH_TOKEN_FILE" ] || { echo "Can't read AGENT_GH_TOKEN_FILE: $AGENT_GH_TOKEN_FILE"; exit 1; }
+      export GH_TOKEN="$(cat "$AGENT_GH_TOKEN_FILE")"
+      GH_CRED_HELPER='!gh auth git-credential'
+    fi
     # Make every git operation in this process go out as the bot, whatever the repo's remote says:
     # rewrite SSH GitHub remotes to HTTPS (so your SSH key isn't used), drop any stored credential helpers
     # (so your keychain login isn't used), and let gh answer with GH_TOKEN. Applies to this process only;
@@ -41,7 +51,7 @@ agent_env() {  # role
     add_git_config 'url.https://github.com/.insteadOf' 'git@github.com:'
     add_git_config 'url.https://github.com/.insteadOf' 'ssh://git@github.com/'
     add_git_config 'credential.helper' ''
-    add_git_config 'credential.helper' '!gh auth git-credential'
+    add_git_config 'credential.helper' "$GH_CRED_HELPER"
     export GIT_TERMINAL_PROMPT=0   # fail instead of prompting if the token is wrong
   fi
   # Commits carry the role, e.g. "my-bot (eng-frontend)", so you can tell agents apart with one account.
