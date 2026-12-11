@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Put first on PATH for agent sessions when a GitHub App is configured: every gh call gets a fresh token.
+dir="$(cd "$(dirname "$0")" && pwd)"
+export GH_TOKEN="$("$dir/../gh-app-token.sh")"
+real="$(PATH="$(printf '%s' "$PATH" | sed "s#^$dir:##")" command -v gh)" || { echo "gh not found" >&2; exit 127; }
+exec "$real" "$@"

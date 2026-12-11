@@ -12,7 +12,7 @@ What you get:
 ## Before you start
 
 1. **Approve SwarmChat yourself.** It's a third-party package, and `AGENTS.md` rule 11 says agents don't install tooling. The kit pins version `0.1.0` in `swarm.env`. When that version was reviewed it was zero-dependency Python, bound to `127.0.0.1` only, and made no subprocess or outbound network calls. That is a reading of the source, not a guarantee: review it yourself, and re-review before changing `SWARMCHAT_VERSION`. Keep the server on localhost, and never put secrets in a message.
-2. **Decide how agents act on GitHub.** Give them a machine account so code-owner review can't be bypassed: [Git and CI](git-and-ci.md#letting-agents-merge-their-own-prs). Without it they would push as you.
+2. **Decide how agents act on GitHub.** Give them a machine account so code-owner review can't be bypassed: [Git and CI](git-and-ci.md#letting-agents-merge-their-own-prs). Without it they would push as you. A GitHub App avoids a second account: set the `AGENT_GH_APP_*` variables in `swarm.env` (see the commented block in `swarm.env.example`) and the launcher mints a fresh one-hour token for every `gh` and `git` call.
 3. **Read `_System/Autonomy.md`** and set its escalate list. It decides when your phone buzzes.
 
 ## Prerequisites on the Mac
